@@ -105,3 +105,6 @@ ENV/
 
 # Windows
 Thumbs.db
+/data/
+/kaist_jup/
+/results/
