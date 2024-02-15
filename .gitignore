@@ -108,3 +108,5 @@ Thumbs.db
 /data/
 /kaist_jup/
 /results/
+*.json
+*.txt
