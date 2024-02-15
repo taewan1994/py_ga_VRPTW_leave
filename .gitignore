@@ -110,3 +110,4 @@ Thumbs.db
 /results/
 *.json
 *.txt
+/data/json/
