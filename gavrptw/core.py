@@ -20,29 +20,36 @@ def ind2route(individual, instance):
     sub_route = []
     vehicle_load = 0
     elapsed_time = 0
+    arrival_time = 0
     last_customer_id = 0
     for customer_id in individual:
         # Update vehicle load
         demand = instance[f'customer_{customer_id}']['demand']
         updated_vehicle_load = vehicle_load + demand
         # Update elapsed time
+        depart_ind_time = instance[f'customer_{customer_id}']['due_time']
         service_time = instance[f'customer_{customer_id}']['service_time']
         return_time = instance['distance_matrix'][customer_id][0]
         updated_elapsed_time = elapsed_time + \
             instance['distance_matrix'][last_customer_id][customer_id] + service_time + return_time
+        updated_arrival_time = arrival_time + instance['distance_matrix'][last_customer_id][customer_id] + service_time
         # Validate vehicle load and elapsed time
-        if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time):
+        # if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time):
+        if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time) \
+                and (updated_arrival_time <= depart_ind_time):
             # Add to current sub-route
             sub_route.append(customer_id)
             vehicle_load = updated_vehicle_load
             elapsed_time = updated_elapsed_time - return_time
+            arrival_time = updated_arrival_time
         else:
             # Save current sub-route
             route.append(sub_route)
             # Initialize a new sub-route and add to it
-            sub_route = [customer_id]
+            sub_route = [customer_id] # 힘내라 태완
             vehicle_load = demand
             elapsed_time = instance['distance_matrix'][0][customer_id] + service_time
+            arrival_time = arrival_time
         # Update last customer ID
         last_customer_id = customer_id
     if sub_route != []:
@@ -75,7 +82,11 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
     total_cost = 0
     route = ind2route(individual, instance)
     total_cost = 0
+    max_vehicle = instance['max_vehicle_number']
     for sub_route in route:
+        # 추가(차량 수 제약)
+        if len(sub_route) > max_vehicle:
+            return(0.0,)
         sub_route_time_cost = 0
         sub_route_distance = 0
         elapsed_time = 0
@@ -87,8 +98,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
             sub_route_distance = sub_route_distance + distance
             # Calculate time cost
             arrival_time = elapsed_time + distance
-            time_cost = wait_cost * max(instance[f'customer_{customer_id}']['ready_time'] - \
-                arrival_time, 0) + delay_cost * max(arrival_time - \
+            time_cost = wait_cost * max(instance[f'customer_{customer_id}']['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - \
                 instance[f'customer_{customer_id}']['due_time'], 0)
             # Update sub-route time cost
             sub_route_time_cost = sub_route_time_cost + time_cost
@@ -100,7 +110,8 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         sub_route_distance = sub_route_distance + instance['distance_matrix'][last_customer_id][0]
         sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
         # Obtain sub-route cost
-        sub_route_cost = sub_route_time_cost + sub_route_transport_cost
+        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
+        sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(sub_route) * 10
         # Update total cost
         total_cost = total_cost + sub_route_cost
     fitness = 1.0 / total_cost
