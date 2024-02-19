@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 '''gavrptw/core.py'''
-
+#
 import os
 import io
 import random
@@ -9,49 +9,67 @@ from csv import DictWriter
 from deap import base, creator, tools
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
+from .ind2route_code import ind2route
+# """
+#
+# ## ind2route
+# 1. subroute_to_directions(sub_route): 형성된 subroute로 최단경로 생성 algorithm
+# 2. check_add_subroute(sub_route, customer): 현재의 subroute에 customer를 추가할 수 있는지 check코드
+# 3. change_customer(customer, xxx): 일단 pass
+# route: list() # sub_route들을 갖고있으며, ind2route에서 최종적으로 뱉어낼 list
+# sub_route: list() # idx를 진행하며 순간순간 customer를 담고 체크할 list, constraint를 만족할때까지 채워지며, 다 채운경우 route 리스트에 추가
+#
+# ### eval
+# calculate_cost(sub_route): [customer1, customer2,...,customerN] 이 들어왔을 때, 이것의 총 비용을 계산 (eval에서 쓰일것)
+# """
+# def sub_route_to_directions(sub_route, instance):
+#     # 형성된 subroute로 최단경로 생성 algorithm
+#     pass
+# # please
+# def check_add_subroute(sub_route, instance, customer, instance_list=[]): # [10003, 20004],instance, 30005
+#     # 현재의 subroute에 customer를 추가할 수 있는지 check코드
+#     vehicle_load ,elapsed_time ,arrival_time, last_customer_id = 0,0,0,0
+#     dist_matrix = instance['distance_matrix']
+#     idx = 0
+#     now_customer = instance_list[customer]
+#     # sub_route에 대한 load,
+#     for customer in sub_route:
+#         instance_list[customer]
+#
+#         demand = instance_customer_1['demand']
+#         updated_vehicle_load = vehicle_load + demand
+#         depart_ind_time = instance_customer_1['due_time']
+#         service_time = instance_customer_1['service_time']
+#         return_time = dist_matrix[instance_customer_1['destination']][-1]
+#         updated_elapsed_time = elapsed_time + dist_matrix[instance_customer_1['origin']][
+#         instance_customer_1['destination']] + service_time + return_time
+#         updated_arrival_time = arrival_time + dist_matrix[instance_customer_1['origin']][
+#         instance_customer_1['destination']] + service_time
+#
+#     demand = instance[f'customer_{customer_id}']['demand']
+#     if True: # 현재 sub_route에 customer를 추가할 수 있는경우
+#         return True
+#     else: # 추가할 수 없는 경우
+#         return False
+# def change_customer(customer): pass
+# def ind2route(individual, instance, instance_list=[]):
+#     route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
+#     # Initialize a sub-route
+#     sub_route, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], 0, 0, 0, 0
+#     dist_matrix = instance['distance_matrix']
+#     idx = 0
+#     while idx < len(individual) - 1 :
+#         if check_add_subroute(sub_route, instance, individual[idx], instance_list):
+#             sub_route.append(individual[idx])
+#         else:
+#             route.append(sub_route)
+#             # Initialize a new sub-route and add to it
+#             # sub_route 초기화 초기화 초기화
+#         last_customer_id = individual[idx]
+#     if sub_route != []: route.append(sub_route)
+#     return route
 
-"""
-
-## ind2route
-1. subroute_to_directions(sub_route): 형성된 subroute로 최단경로 생성 algorithm
-2. check_add_subroute(sub_route, customer): 현재의 subroute에 customer를 추가할 수 있는지 check코드
-3. change_customer(customer, xxx): 일단 pass
-route: list() # sub_route들을 갖고있으며, ind2route에서 최종적으로 뱉어낼 list
-sub_route: list() # idx를 진행하며 순간순간 customer를 담고 체크할 list, constraint를 만족할때까지 채워지며, 다 채운경우 route 리스트에 추가
-
-### eval
-calculate_cost(sub_route): [customer1, customer2,...,customerN] 이 들어왔을 때, 이것의 총 비용을 계산 (eval에서 쓰일것)
-"""
-def sub_route_to_directions(sub_route, instance):
-    # 형성된 subroute로 최단경로 생성 algorithm
-    pass
-# please
-def check_add_subroute(sub_route, instance, customer):
-    # 현재의 subroute에 customer를 추가할 수 있는지 check코드
-    if True: # 현재 sub_route에 customer를 추가할 수 있는경우
-        return True
-    else: # 추가할 수 없는 경우
-        return False
-def change_customer(customer): pass
-def ind2route_hj(individual, instance, instance_list=[]):
-    route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
-    # Initialize a sub-route
-    sub_route, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], 0, 0, 0, 0
-    # reversed_individuals = list(reversed(individual))
-    dist_matrix = instance['distance_matrix']
-    idx = 0
-    while idx < len(individual) - 1 :
-        if check_add_subroute(sub_route, instance, individual[idx]):
-            sub_route.append(individual[idx])
-        else:
-            route.append(sub_route)
-            # Initialize a new sub-route and add to it
-            # sub_route 초기화 초기화 초기화
-        last_customer_id = individual[idx]
-    if sub_route != []: route.append(sub_route)
-    return route
-
-def ind2route(individual, instance, instance_list=[]):
+def ind2route_original_changed_version(individual, instance, instance_list=[]):
     '''gavrptw.core.ind2route(individual, instance)'''
     route = []
     vehicle_capacity = instance['vehicle_capacity']
@@ -181,7 +199,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
     route = ind2route(individual, instance, instance_list= instance_list)
     total_cost = 0
     max_vehicle = instance['max_vehicle_number']
-    for sub_route in route:
+    for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
         # 추가(차량 수 제약)
         if len(sub_route) > max_vehicle:
             return(0.0,)
