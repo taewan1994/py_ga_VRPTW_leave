@@ -10,6 +10,13 @@ import heapq
 from collections import defaultdict
 
 """
+---240221 진행 내용---
+00000
+---240220 진행 내용---
+genaration 완료. offspring이 진행되는 코드까지 했음 
+print() 시 Origin의 마지막과, Destination의 처음이 같은것 처리하는것과 
+print()에서 경로를 node의 최적경로로 출력하는 코드 작업 필요
+
 
 ## ind2route
 1. subroute_to_directions(sub_route): 형성된 subroute로 최단경로 생성 algorithm
