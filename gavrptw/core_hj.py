@@ -10,6 +10,45 @@ from deap import base, creator, tools
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 
+"""
+
+## ind2route
+1. subroute_to_directions(sub_route): 형성된 subroute로 최단경로 생성 algorithm
+2. check_add_subroute(sub_route, customer): 현재의 subroute에 customer를 추가할 수 있는지 check코드
+3. change_customer(customer, xxx): 일단 pass
+route: list() # sub_route들을 갖고있으며, ind2route에서 최종적으로 뱉어낼 list
+sub_route: list() # idx를 진행하며 순간순간 customer를 담고 체크할 list, constraint를 만족할때까지 채워지며, 다 채운경우 route 리스트에 추가
+
+### eval
+calculate_cost(sub_route): [customer1, customer2,...,customerN] 이 들어왔을 때, 이것의 총 비용을 계산 (eval에서 쓰일것)
+"""
+def sub_route_to_directions(sub_route, instance):
+    # 형성된 subroute로 최단경로 생성 algorithm
+    pass
+def check_add_subroute(sub_route, instance, customer):
+    # 현재의 subroute에 customer를 추가할 수 있는지 check코드
+    if True: # 현재 sub_route에 customer를 추가할 수 있는경우
+        return True
+    else: # 추가할 수 없는 경우
+        return False
+def change_customer(customer): pass
+def ind2route_hj(individual, instance, instance_list=[]):
+    route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
+    # Initialize a sub-route
+    sub_route, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], 0, 0, 0, 0
+    # reversed_individuals = list(reversed(individual))
+    dist_matrix = instance['distance_matrix']
+    idx = 0
+    while idx < len(individual) - 1 :
+        if check_add_subroute(sub_route, instance, individual[idx]):
+            sub_route.append(individual[idx])
+        else:
+            route.append(sub_route)
+            # Initialize a new sub-route and add to it
+            # sub_route 초기화 초기화 초기화
+        last_customer_id = individual[idx]
+    if sub_route != []: route.append(sub_route)
+    return route
 
 def ind2route(individual, instance, instance_list=[]):
     '''gavrptw.core.ind2route(individual, instance)'''
@@ -17,15 +56,11 @@ def ind2route(individual, instance, instance_list=[]):
     vehicle_capacity = instance['vehicle_capacity']
     depart_due_time = instance['depart_dest']['due_time']
     # Initialize a sub-route
-    sub_route = []
-    vehicle_load = 0
-    elapsed_time = 0
-    arrival_time = 0
-    last_customer_id = 0
+    sub_route, vehicle_load, arrival_time,  elapsed_time, last_customer_id  = [], 0,0,0,0
     reversed_individuals = list(reversed(individual))
-    # while len(reversed_individuals)>0 :
-    #     customer_id = reversed_individuals.pop()
-    for idx in range(0, len(individual)):
+    dist_matrix = instance['distance_matrix']
+    idx = 0
+    while idx < len(reversed_individuals) - 1:
         customer_id_1 = individual[idx]
         instance_index_1 = instance_list[customer_id_1]
         instance_customer_1 = instance[instance_index_1]
@@ -33,12 +68,11 @@ def ind2route(individual, instance, instance_list=[]):
         updated_vehicle_load = vehicle_load + demand
         depart_ind_time = instance_customer_1['due_time']
         service_time = instance_customer_1['service_time']
-        return_time = instance['distance_matrix'][instance_customer_1['destination']][-1]
-        updated_elapsed_time = elapsed_time + instance['distance_matrix'][instance_customer_1['origin']][instance_customer_1['destination']] + service_time + return_time
-        updated_arrival_time = arrival_time + instance['distance_matrix'][instance_customer_1['origin']][instance_customer_1['destination']] + service_time
+        return_time = dist_matrix[instance_customer_1['destination']][-1]
+        updated_elapsed_time = elapsed_time + dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']] + service_time + return_time
+        updated_arrival_time = arrival_time + dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']] + service_time
         # 이 위에까지 수행함으로써 1->3 짜리 demand가 있는 customer를 태울지 결정함
         if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time) and (updated_arrival_time <= depart_ind_time): # 1->3 짜리 demand의 customer를 수용할 수 있음
-
             if idx%2==1: continue
             else:
                 if idx == len(individual)-1: # 2개씩 보았을 때, 마지막 1개만 남은경우,
@@ -47,9 +81,9 @@ def ind2route(individual, instance, instance_list=[]):
                     customer_id_1,customer_id_2 = individual[idx], individual[idx+1]
                     instance_index_1, instance_index_2 = instance_list[customer_id_1], instance_list[customer_id_2]
                     instance_customer_1, instance_customer_2 = instance[instance_index_1], instance[instance_index_2]
-                    바로가는코스_1324 = instance['distance_matrix'][instance_customer_1['origin']][instance_customer_1['destination']] + instance['distance_matrix'][instance_customer_1['destination']][instance_customer_2['origin']] + instance['distance_matrix'][instance_customer_2['origin']][instance_customer_2['destination']]
-                    코스1234 = instance['distance_matrix'][instance_customer_1['origin']][instance_customer_2['origin']] + instance['distance_matrix'][instance_customer_2['origin']][instance_customer_1['destination']] + instance['distance_matrix'][instance_customer_1['destination']][instance_customer_2['destination']]
-                    코스1243 = instance['distance_matrix'][instance_customer_1['origin']][instance_customer_2['origin']] + instance['distance_matrix'][instance_customer_2['origin']][instance_customer_2['destination']] + instance['distance_matrix'][instance_customer_2['destination']][instance_customer_1['destination']]
+                    바로가는코스_1324 = dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']] + dist_matrix[instance_customer_1['destination']][instance_customer_2['origin']] + dist_matrix[instance_customer_2['origin']][instance_customer_2['destination']]
+                    코스1234 = dist_matrix[instance_customer_1['origin']][instance_customer_2['origin']] + dist_matrix[instance_customer_2['origin']][instance_customer_1['destination']] + dist_matrix[instance_customer_1['destination']][instance_customer_2['destination']]
+                    코스1243 = dist_matrix[instance_customer_1['origin']][instance_customer_2['origin']] + dist_matrix[instance_customer_2['origin']][instance_customer_2['destination']] + dist_matrix[instance_customer_2['destination']][instance_customer_1['destination']]
 
                     if 바로가는코스_1324 <= depart_due_time: # 다음거 잇고 지하철역으로 뛰어도 도착한다
                         if vehicle_load + instance_customer_1['demand'] + instance_customer_2['demand'] <= vehicle_capacity and 코스1234 <= 바로가는코스_1324: # 용량허용 & 최소시간이 1234가 더 짧은 경우
@@ -67,7 +101,7 @@ def ind2route(individual, instance, instance_list=[]):
             # Initialize a new sub-route and add to it --> 새 차가 와서 1->3을 수용한 상황
             sub_route = [instance_customer_1['origin'], instance_customer_1['destination']]  # 힘내라 태완!
             vehicle_load = instance_customer_1['demand']
-            elapsed_time = instance['distance_matrix'][0][instance_customer_1['origin']] + instance_customer_1['service_time'] + instance['distance_matrix'][instance_customer_1['origin']][instance_customer_1['destination']]  # origin에서 custom_id 위치까지 distance + service time계산하는 코드
+            elapsed_time = dist_matrix[0][instance_customer_1['origin']] + instance_customer_1['service_time'] + dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']]  # origin에서 custom_id 위치까지 distance + service time계산하는 코드
             arrival_time = arrival_time # 20240216 이거 지금 한번 짚고 넘어가야함 --HJ
 
 
@@ -85,12 +119,12 @@ def ind2route(individual, instance, instance_list=[]):
 
         service_time = instance_customer['service_time']
 
-        # return_time = instance['distance_matrix'][customer_current][-1]  ## 0: Origin, -1: Dest
-        return_time = instance['distance_matrix'][customer_destination][-1]  ## 0: Origin, -1: Dest
-        updated_elapsed_time = elapsed_time + instance['distance_matrix'][last_customer_id][customer_current] + service_time + return_time
-        # updated_elapsed_time += instance['distance_matrix'][customer_current][customer_destination] # next position으로 이동하는 시간만큼 더해줌 --> 현재 customer_destination 에 도착한상황
-        updated_arrival_time = arrival_time + instance['distance_matrix'][last_customer_id][customer_current] + service_time
-        # updated_arrival_time += instance['distance_matrix'][customer_current][customer_destination] # next position으로 이동하는 시간만큼 더해줌 --> 현재 customer_destination 에 도착한상황
+        # return_time = dist_matrix[customer_current][-1]  ## 0: Origin, -1: Dest
+        return_time = dist_matrix[customer_destination][-1]  ## 0: Origin, -1: Dest
+        updated_elapsed_time = elapsed_time + dist_matrix[last_customer_id][customer_current] + service_time + return_time
+        # updated_elapsed_time += dist_matrix[customer_current][customer_destination] # next position으로 이동하는 시간만큼 더해줌 --> 현재 customer_destination 에 도착한상황
+        updated_arrival_time = arrival_time + dist_matrix[last_customer_id][customer_current] + service_time
+        # updated_arrival_time += dist_matrix[customer_current][customer_destination] # next position으로 이동하는 시간만큼 더해줌 --> 현재 customer_destination 에 도착한상황
         # Validate vehicle load and elapsed time
         # if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time):
 
@@ -107,12 +141,12 @@ def ind2route(individual, instance, instance_list=[]):
             # Initialize a new sub-route and add to it
             sub_route = [customer_current] # 힘내라 태완!
             vehicle_load = demand
-            elapsed_time = instance['distance_matrix'][0][customer_current] + service_time # origin에서 custom_id 위치까지 distance + service time계산하는 코드
+            elapsed_time = dist_matrix[0][customer_current] + service_time # origin에서 custom_id 위치까지 distance + service time계산하는 코드
             arrival_time = arrival_time
 
         # Update last customer ID
 
-        last_customer_id = customer_current
+        last_customer_id = customer_current # customer1[origin], customer2[dest] .... 이런 식으로 가능?
     if sub_route != []:
         # Save current sub-route before return if not empty
 
@@ -123,18 +157,18 @@ def ind2route(individual, instance, instance_list=[]):
 
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
-    route_str = '0'
+    route_str = 'O'
     sub_route_count = 0
     for sub_route in route:
         sub_route_count += 1
-        sub_route_str = '0'
+        sub_route_str = 'O'
         for customer_id in sub_route:
             sub_route_str = f'{sub_route_str} - {customer_id}'
             route_str = f'{route_str} - {customer_id}'
-        sub_route_str = f'{sub_route_str} - 0'
+        sub_route_str = f'{sub_route_str} - D'
         if not merge:
             print(f'  Vehicle {sub_route_count}\'s route: {sub_route_str}')
-        route_str = f'{route_str} - 0'
+        route_str = f'{route_str} - D'
     if merge:
         print(route_str)
 
@@ -153,7 +187,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         sub_route_time_cost = 0
         sub_route_distance = 0
         elapsed_time = 0
-        last_customer_id = 0
+        last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
         for customer_id in sub_route:
             instance_name = instance_list[customer_id]
             now_instance = instance[instance_name]
