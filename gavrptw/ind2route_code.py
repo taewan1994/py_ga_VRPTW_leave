@@ -6,6 +6,8 @@ from csv import DictWriter
 from deap import base, creator, tools
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
+import heapq
+from collections import defaultdict
 
 """
 
@@ -31,7 +33,7 @@ updated_arrival_time <= depart_ind_time : 해당 customer의 최종 출발시간
 def sub_route_to_directions(sub_route, instance):
     # 형성된 subroute로 최단경로 생성 algorithm
     pass
-# please
+
 def check_add_subroute(sub_route, instance, customer, instance_list=[]): # [10003, 20004],instance, 30005
     # 현재의 subroute에 customer를 추가할 수 있는지 check코드
     vehicle_capacity = 100 # instance['vehicle_capacity']
@@ -106,3 +108,58 @@ def ind2route(individual, instance, instance_list=[]):
         idx+=1
     if sub_route != []: route.append(sub_route)
     return route
+
+
+
+
+
+
+# def sub_route_to_minimum_cost_path(sub_route, instance, instance_list=[]):
+#     node_list = set()
+#     # node_list.add(0)
+#     dist_matrix = instance['distance_matrix']
+#     graph = {}
+#     starting_point = 0
+#     # graph = {
+#     #     'A': {'B': 8, 'C': 1, 'D': 2},
+#     #     'B': {},
+#     #     'C': {'B': 5, 'D': 2},
+#     #     'D': {'E': 3, 'F': 5},
+#     #     'E': {'F': 1},
+#     #     'F': {'A': 5}
+#     # }
+#     # init node_list
+#     for idx, instance_idx in enumerate(sub_route): # 먼저 sub_route 에 존재하는 customer에 대한 origin, destination 처리
+#         inst = instance_list[instance_idx]
+#         ori, dest = list(map(int, inst.split('_')[-1].split('000')))
+#         node_list.add(ori)
+#         node_list.add(dest if dest!=999 else -1)
+#         if idx==0: starting_point = ori
+#
+#     # make graph
+#     for ori in node_list:
+#         for dest in node_list:
+#             graph[ori] = {destination: dist_matrix[ori][destination] for destination in list(filter(lambda x: x != ori, node_list))}
+#     distances, shortest_path = dijkstra(graph, 0)
+#     print(distances)
+#     return shortest_path
+#
+# def dijkstra(graph, start):
+#     distances = {node: float('inf') for node in graph}  # start로 부터의 거리 값을 저장하기 위함
+#     distances[start] = 0  # 시작 값은 0이어야 함
+#     queue = []
+#     heapq.heappush(queue, [distances[start], start])  # 시작 노드부터 탐색 시작 하기 위함.
+#     path = []
+#     while queue:  # queue에 남아 있는 노드가 없으면 끝
+#         current_distance, current_destination = heapq.heappop(queue)  # 탐색 할 노드, 거리를 가져옴.
+#
+#         if distances[current_destination] < current_distance:  # 기존에 있는 거리보다 길다면, 볼 필요도 없음
+#             continue
+#
+#         for new_destination, new_distance in graph[current_destination].items():
+#             distance = current_distance + new_distance  # 해당 노드를 거쳐 갈 때 거리
+#             if distance < distances[new_destination]:  # 알고 있는 거리 보다 작으면 갱신
+#                 distances[new_destination] = distance
+#                 heapq.heappush(queue, [distance, new_destination])  # 다음 인접 거리를 계산 하기 위해 큐에 삽입
+#         path.append(current_destination)
+#     return distances, path

@@ -10,7 +10,8 @@ def main():
     '''main()'''
     random.seed(64)
 
-    instance_name = 'Customized_Data_hj2'
+    # instance_name = 'Customized_Data_hj2'
+    instance_name = 'Customized_Data_tw2'
     """
     origin : 0~100 
     destination: 900~999

@@ -10,64 +10,216 @@ from deap import base, creator, tools
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 from .ind2route_code import ind2route
-# """
-#
-# ## ind2route
-# 1. subroute_to_directions(sub_route): 형성된 subroute로 최단경로 생성 algorithm
-# 2. check_add_subroute(sub_route, customer): 현재의 subroute에 customer를 추가할 수 있는지 check코드
-# 3. change_customer(customer, xxx): 일단 pass
-# route: list() # sub_route들을 갖고있으며, ind2route에서 최종적으로 뱉어낼 list
-# sub_route: list() # idx를 진행하며 순간순간 customer를 담고 체크할 list, constraint를 만족할때까지 채워지며, 다 채운경우 route 리스트에 추가
-#
-# ### eval
-# calculate_cost(sub_route): [customer1, customer2,...,customerN] 이 들어왔을 때, 이것의 총 비용을 계산 (eval에서 쓰일것)
-# """
-# def sub_route_to_directions(sub_route, instance):
-#     # 형성된 subroute로 최단경로 생성 algorithm
-#     pass
-# # please
-# def check_add_subroute(sub_route, instance, customer, instance_list=[]): # [10003, 20004],instance, 30005
-#     # 현재의 subroute에 customer를 추가할 수 있는지 check코드
-#     vehicle_load ,elapsed_time ,arrival_time, last_customer_id = 0,0,0,0
-#     dist_matrix = instance['distance_matrix']
-#     idx = 0
-#     now_customer = instance_list[customer]
-#     # sub_route에 대한 load,
-#     for customer in sub_route:
-#         instance_list[customer]
-#
-#         demand = instance_customer_1['demand']
-#         updated_vehicle_load = vehicle_load + demand
-#         depart_ind_time = instance_customer_1['due_time']
-#         service_time = instance_customer_1['service_time']
-#         return_time = dist_matrix[instance_customer_1['destination']][-1]
-#         updated_elapsed_time = elapsed_time + dist_matrix[instance_customer_1['origin']][
-#         instance_customer_1['destination']] + service_time + return_time
-#         updated_arrival_time = arrival_time + dist_matrix[instance_customer_1['origin']][
-#         instance_customer_1['destination']] + service_time
-#
-#     demand = instance[f'customer_{customer_id}']['demand']
-#     if True: # 현재 sub_route에 customer를 추가할 수 있는경우
-#         return True
-#     else: # 추가할 수 없는 경우
-#         return False
-# def change_customer(customer): pass
-# def ind2route(individual, instance, instance_list=[]):
-#     route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
-#     # Initialize a sub-route
-#     sub_route, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], 0, 0, 0, 0
-#     dist_matrix = instance['distance_matrix']
-#     idx = 0
-#     while idx < len(individual) - 1 :
-#         if check_add_subroute(sub_route, instance, individual[idx], instance_list):
-#             sub_route.append(individual[idx])
-#         else:
-#             route.append(sub_route)
-#             # Initialize a new sub-route and add to it
-#             # sub_route 초기화 초기화 초기화
-#         last_customer_id = individual[idx]
-#     if sub_route != []: route.append(sub_route)
-#     return route
+from .sub_route_minimum_cost import sub_route_to_minimum_cost_path
+
+def print_route(route, merge=False):
+    '''gavrptw.core.print_route(route, merge=False)'''
+    route_str = 'O'
+    sub_route_count = 0
+    for sub_route in route:
+        sub_route_count += 1
+        sub_route_str = 'O'
+        for customer_id in sub_route:
+            sub_route_str = f'{sub_route_str} - {customer_id}'
+            route_str = f'{route_str} - {customer_id}'
+        sub_route_str = f'{sub_route_str} - D'
+        if not merge:
+            print(f'  Vehicle {sub_route_count}\'s route: {sub_route_str}')
+        route_str = f'{route_str} - D'
+    if merge:
+        print(route_str)
+
+
+def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
+    '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0,
+        delay_cost=0)'''
+    total_cost = 0
+    route = ind2route(individual, instance, instance_list= instance_list)
+    total_cost = 0
+    max_vehicle = instance['max_vehicle_number']
+    for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
+        # 추가(차량 수 제약)
+        if len(sub_route) > max_vehicle:
+            return(0.0,)
+        sub_route_time_cost = 0
+        sub_route_distance = 0
+        elapsed_time = 0
+        last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
+
+        ##% sub_route 내에서 최단 경로를 찾는 코드가 개발된다면 들어갈 부분 Start
+        # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path([1,2,3,4], instance, instance_list=instance_list)
+        final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
+
+        # if minimun_path[-1] != -1: minimun_path.append(-1)
+        # 제발 시발 ㅜ ㅜ
+        ##% sub_route 내에서 최단 경로를 찾는 코드가 개발된다면 들어갈 부분 End
+
+        # for customer_id in sub_route:
+        #     instance_name = instance_list[customer_id]
+        #     now_instance = instance[instance_name]
+        #     # Calculate section distance
+        #     distance = instance['distance_matrix'][last_customer_id][customer_id]
+        #     # Update sub-route distance
+        #     sub_route_distance = sub_route_distance + distance
+        #     # Calculate time cost
+        #     arrival_time = elapsed_time + distance
+        #     time_cost = wait_cost * max(now_instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - now_instance['due_time'], 0)
+        #     # Update sub-route time cost
+        #     sub_route_time_cost = sub_route_time_cost + time_cost
+        #     # Update elapsed time
+        #     elapsed_time = arrival_time + now_instance['service_time']
+        #     # Update last customer ID
+        #     last_customer_id = customer_id
+        # Calculate transport cost
+        # sub_route_distance = sub_route_distance + instance['distance_matrix'][last_customer_id][0]
+
+        sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
+        # Obtain sub-route cost
+        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
+        sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(route) * 10
+        # Update total cost
+        total_cost = total_cost + sub_route_cost
+    fitness = 1.0 / total_cost
+    return (fitness, )
+
+
+def cx_partially_matched(ind1, ind2):
+    '''gavrptw.core.cx_partially_matched(ind1, ind2)'''
+    cxpoint1, cxpoint2 = sorted(random.sample(range(min(len(ind1), len(ind2))), 2))
+    part1 = ind2[cxpoint1:cxpoint2+1]
+    part2 = ind1[cxpoint1:cxpoint2+1]
+    rule1to2 = list(zip(part1, part2))
+    is_fully_merged = False
+    while not is_fully_merged:
+        rule1to2, is_fully_merged = merge_rules(rules=rule1to2)
+    rule2to1 = {rule[1]: rule[0] for rule in rule1to2}
+    rule1to2 = dict(rule1to2)
+    ind1 = [gene if gene not in part2 else rule2to1[gene] for gene in ind1[:cxpoint1]] + part2 + [gene if gene not in part2 else rule2to1[gene] for gene in ind1[cxpoint2+1:]]
+    ind2 = [gene if gene not in part1 else rule1to2[gene] for gene in ind2[:cxpoint1]] + part1 + [gene if gene not in part1 else rule1to2[gene] for gene in ind2[cxpoint2+1:]]
+    return ind1, ind2
+
+
+def mut_inverse_indexes(individual):
+    '''gavrptw.core.mut_inverse_indexes(individual) individual의 list 중 랜덤의 조각을 reverse해서 그 부분에 끼워넣는 코드 '''
+    start, stop = sorted(random.sample(range(len(individual)), 2))
+    temp = individual[start:stop+1]
+    temp.reverse()
+    individual[start:stop+1] = temp
+    return (individual, )
+
+
+def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
+    '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost,
+        ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
+    if customize_data:
+        json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
+    else:
+        json_data_dir = os.path.join(BASE_DIR, 'data', 'json')
+    json_file = os.path.join(json_data_dir, f'{instance_name}.json')
+    instance = load_instance(json_file=json_file)
+    if instance is None:
+        return
+    costs = [unit_cost, init_cost, wait_cost, delay_cost]
+    creator.create('FitnessMax', base.Fitness, weights=(1.0, ))
+    creator.create('Individual', list, fitness=creator.FitnessMax)
+    toolbox = base.Toolbox()
+    # Attribute generator
+    ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
+    for key in ind_list:
+        instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
+    ind_size = len(ind_list) # customer_X 의 개수 전체
+    # toolbox.register('indexes', random.sample, range(1, ind_size + 1), ind_size) # 개수 ?? 여기서 뭔가 처리하는듯함
+    toolbox.register('indexes', random.sample, range(0, ind_size ), ind_size) # individuals 에 들어있는 숫자 범위 ?? 여기서 뭔가 처리하는듯함
+    # Structure initializers
+    toolbox.register('individual', tools.initIterate, creator.Individual, toolbox.indexes)
+    toolbox.register('population', tools.initRepeat, list, toolbox.individual)
+    # Operator registering
+    toolbox.register('evaluate', eval_vrptw, instance=instance, unit_cost=unit_cost, init_cost=init_cost, wait_cost=wait_cost, delay_cost=delay_cost, instance_list= ind_list, costs=costs)
+    toolbox.register('select', tools.selRoulette)
+    toolbox.register('mate', cx_partially_matched)
+    toolbox.register('mutate', mut_inverse_indexes)
+    pop = toolbox.population(n=pop_size)
+    # Results holders for exporting results to CSV file
+    csv_data = []
+    print('Start of evolution')
+    # Evaluate the entire population
+    fitnesses = list(map(toolbox.evaluate, pop))
+    for ind, fit in zip(pop, fitnesses):
+        ind.fitness.values = fit
+    print(f'  Evaluated {len(pop)} individuals')
+    # Begin the evolution
+    for gen in range(n_gen):
+        print(f'-- Generation {gen} --')
+        # Select the next generation individuals
+        offspring = toolbox.select(pop, len(pop))
+        # Clone the selected individuals
+        offspring = list(map(toolbox.clone, offspring))
+        # Apply crossover and mutation on the offspring
+        for child1, child2 in zip(offspring[::2], offspring[1::2]):
+            if random.random() < cx_pb:
+                toolbox.mate(child1, child2)
+                del child1.fitness.values
+                del child2.fitness.values
+        for mutant in offspring:
+            if random.random() < mut_pb:
+                toolbox.mutate(mutant)
+                del mutant.fitness.values
+        # Evaluate the individuals with an invalid fitness
+        invalid_ind = [ind for ind in offspring if not ind.fitness.valid]
+        fitnesses = map(toolbox.evaluate, invalid_ind)
+        for ind, fit in zip(invalid_ind, fitnesses):
+            ind.fitness.values = fit
+        print(f'  Evaluated {len(invalid_ind)} individuals')
+        # The population is entirely replaced by the offspring
+        pop[:] = offspring
+        # Gather all the fitnesses in one list and print the stats
+        fits = [ind.fitness.values[0] for ind in pop]
+        length = len(pop)
+        mean = sum(fits) / length
+        sum2 = sum([x**2 for x in fits])
+        std = abs(sum2 / length - mean**2)**0.5
+        print(f'  Min {min(fits)}')
+        print(f'  Max {max(fits)}')
+        print(f'  Avg {mean}')
+        print(f'  Std {std}')
+        # Write data to holders for exporting results to CSV file
+        if export_csv:
+            csv_row = {
+                'generation': gen,
+                'evaluated_individuals': len(invalid_ind),
+                'min_fitness': min(fits),
+                'max_fitness': max(fits),
+                'avg_fitness': mean,
+                'std_fitness': std,
+            }
+            csv_data.append(csv_row)
+    print('-- End of (successful) evolution --')
+    best_ind = tools.selBest(pop, 1)[0]
+    print(f'Best individual: {best_ind}')
+    print(f'Fitness: {best_ind.fitness.values[0]}')
+    print_route(ind2route(best_ind, instance, instance_list=ind_list))
+    print(f'Total cost: {1 / best_ind.fitness.values[0]}')
+    if export_csv:
+        csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
+        csv_file = os.path.join(BASE_DIR, 'results', csv_file_name)
+        print(f'Write to file: {csv_file}')
+        make_dirs_for_file(path=csv_file)
+        if not exist(path=csv_file, overwrite=True):
+            with io.open(csv_file, 'wt', encoding='utf-8', newline='') as file_object:
+                fieldnames = [
+                    'generation',
+                    'evaluated_individuals',
+                    'min_fitness',
+                    'max_fitness',
+                    'avg_fitness',
+                    'std_fitness',
+                ]
+                writer = DictWriter(file_object, fieldnames=fieldnames, dialect='excel')
+                writer.writeheader()
+                for csv_row in csv_data:
+                    writer.writerow(csv_row)
+
+
 
 def ind2route_original_changed_version(individual, instance, instance_list=[]):
     '''gavrptw.core.ind2route(individual, instance)'''
@@ -172,200 +324,3 @@ def ind2route_original_changed_version(individual, instance, instance_list=[]):
         route.append(sub_route)
 
     return route
-
-
-def print_route(route, merge=False):
-    '''gavrptw.core.print_route(route, merge=False)'''
-    route_str = 'O'
-    sub_route_count = 0
-    for sub_route in route:
-        sub_route_count += 1
-        sub_route_str = 'O'
-        for customer_id in sub_route:
-            sub_route_str = f'{sub_route_str} - {customer_id}'
-            route_str = f'{route_str} - {customer_id}'
-        sub_route_str = f'{sub_route_str} - D'
-        if not merge:
-            print(f'  Vehicle {sub_route_count}\'s route: {sub_route_str}')
-        route_str = f'{route_str} - D'
-    if merge:
-        print(route_str)
-
-
-def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[]):
-    '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0,
-        delay_cost=0)'''
-    total_cost = 0
-    route = ind2route(individual, instance, instance_list= instance_list)
-    total_cost = 0
-    max_vehicle = instance['max_vehicle_number']
-    for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
-        # 추가(차량 수 제약)
-        if len(sub_route) > max_vehicle:
-            return(0.0,)
-        sub_route_time_cost = 0
-        sub_route_distance = 0
-        elapsed_time = 0
-        last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
-        for customer_id in sub_route:
-            instance_name = instance_list[customer_id]
-            now_instance = instance[instance_name]
-            # Calculate section distance
-            distance = instance['distance_matrix'][last_customer_id][customer_id]
-            # Update sub-route distance
-            sub_route_distance = sub_route_distance + distance
-            # Calculate time cost
-            arrival_time = elapsed_time + distance
-            time_cost = wait_cost * max(now_instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - now_instance['due_time'], 0)
-            # Update sub-route time cost
-            sub_route_time_cost = sub_route_time_cost + time_cost
-            # Update elapsed time
-            elapsed_time = arrival_time + now_instance['service_time']
-            # Update last customer ID
-            last_customer_id = customer_id
-        # Calculate transport cost
-        sub_route_distance = sub_route_distance + instance['distance_matrix'][last_customer_id][0]
-        sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
-        # Obtain sub-route cost
-        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
-        sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(sub_route) * 10
-        # Update total cost
-        total_cost = total_cost + sub_route_cost
-    fitness = 1.0 / total_cost
-    return (fitness, )
-
-
-def cx_partially_matched(ind1, ind2):
-    '''gavrptw.core.cx_partially_matched(ind1, ind2)'''
-    cxpoint1, cxpoint2 = sorted(random.sample(range(min(len(ind1), len(ind2))), 2))
-    part1 = ind2[cxpoint1:cxpoint2+1]
-    part2 = ind1[cxpoint1:cxpoint2+1]
-    rule1to2 = list(zip(part1, part2))
-    is_fully_merged = False
-    while not is_fully_merged:
-        rule1to2, is_fully_merged = merge_rules(rules=rule1to2)
-    rule2to1 = {rule[1]: rule[0] for rule in rule1to2}
-    rule1to2 = dict(rule1to2)
-    ind1 = [gene if gene not in part2 else rule2to1[gene] for gene in ind1[:cxpoint1]] + part2 + [gene if gene not in part2 else rule2to1[gene] for gene in ind1[cxpoint2+1:]]
-    ind2 = [gene if gene not in part1 else rule1to2[gene] for gene in ind2[:cxpoint1]] + part1 + [gene if gene not in part1 else rule1to2[gene] for gene in ind2[cxpoint2+1:]]
-    return ind1, ind2
-
-
-def mut_inverse_indexes(individual):
-    '''gavrptw.core.mut_inverse_indexes(individual) individual의 list 중 랜덤의 조각을 reverse해서 그 부분에 끼워넣는 코드 '''
-    start, stop = sorted(random.sample(range(len(individual)), 2))
-    temp = individual[start:stop+1]
-    temp.reverse()
-    individual[start:stop+1] = temp
-    return (individual, )
-
-
-def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
-    '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost,
-        ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
-    if customize_data:
-        json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
-    else:
-        json_data_dir = os.path.join(BASE_DIR, 'data', 'json')
-    json_file = os.path.join(json_data_dir, f'{instance_name}.json')
-    instance = load_instance(json_file=json_file)
-    if instance is None:
-        return
-    creator.create('FitnessMax', base.Fitness, weights=(1.0, ))
-    creator.create('Individual', list, fitness=creator.FitnessMax)
-    toolbox = base.Toolbox()
-    # Attribute generator
-    ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
-    for key in ind_list:
-        instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
-    ind_size = len(ind_list) # customer_X 의 개수 전체
-    # toolbox.register('indexes', random.sample, range(1, ind_size + 1), ind_size) # 개수 ?? 여기서 뭔가 처리하는듯함
-    toolbox.register('indexes', random.sample, range(0, ind_size ), ind_size) # individuals 에 들어있는 숫자 범위 ?? 여기서 뭔가 처리하는듯함
-    # Structure initializers
-    toolbox.register('individual', tools.initIterate, creator.Individual, toolbox.indexes)
-    toolbox.register('population', tools.initRepeat, list, toolbox.individual)
-    # Operator registering
-    toolbox.register('evaluate', eval_vrptw, instance=instance, unit_cost=unit_cost, init_cost=init_cost, wait_cost=wait_cost, delay_cost=delay_cost, instance_list= ind_list)
-    toolbox.register('select', tools.selRoulette)
-    toolbox.register('mate', cx_partially_matched)
-    toolbox.register('mutate', mut_inverse_indexes)
-    pop = toolbox.population(n=pop_size)
-    # Results holders for exporting results to CSV file
-    csv_data = []
-    print('Start of evolution')
-    # Evaluate the entire population
-    fitnesses = list(map(toolbox.evaluate, pop))
-    for ind, fit in zip(pop, fitnesses):
-        ind.fitness.values = fit
-    print(f'  Evaluated {len(pop)} individuals')
-    # Begin the evolution
-    for gen in range(n_gen):
-        print(f'-- Generation {gen} --')
-        # Select the next generation individuals
-        offspring = toolbox.select(pop, len(pop))
-        # Clone the selected individuals
-        offspring = list(map(toolbox.clone, offspring))
-        # Apply crossover and mutation on the offspring
-        for child1, child2 in zip(offspring[::2], offspring[1::2]):
-            if random.random() < cx_pb:
-                toolbox.mate(child1, child2)
-                del child1.fitness.values
-                del child2.fitness.values
-        for mutant in offspring:
-            if random.random() < mut_pb:
-                toolbox.mutate(mutant)
-                del mutant.fitness.values
-        # Evaluate the individuals with an invalid fitness
-        invalid_ind = [ind for ind in offspring if not ind.fitness.valid]
-        fitnesses = map(toolbox.evaluate, invalid_ind)
-        for ind, fit in zip(invalid_ind, fitnesses):
-            ind.fitness.values = fit
-        print(f'  Evaluated {len(invalid_ind)} individuals')
-        # The population is entirely replaced by the offspring
-        pop[:] = offspring
-        # Gather all the fitnesses in one list and print the stats
-        fits = [ind.fitness.values[0] for ind in pop]
-        length = len(pop)
-        mean = sum(fits) / length
-        sum2 = sum([x**2 for x in fits])
-        std = abs(sum2 / length - mean**2)**0.5
-        print(f'  Min {min(fits)}')
-        print(f'  Max {max(fits)}')
-        print(f'  Avg {mean}')
-        print(f'  Std {std}')
-        # Write data to holders for exporting results to CSV file
-        if export_csv:
-            csv_row = {
-                'generation': gen,
-                'evaluated_individuals': len(invalid_ind),
-                'min_fitness': min(fits),
-                'max_fitness': max(fits),
-                'avg_fitness': mean,
-                'std_fitness': std,
-            }
-            csv_data.append(csv_row)
-    print('-- End of (successful) evolution --')
-    best_ind = tools.selBest(pop, 1)[0]
-    print(f'Best individual: {best_ind}')
-    print(f'Fitness: {best_ind.fitness.values[0]}')
-    print_route(ind2route(best_ind, instance, instance_list=ind_list))
-    print(f'Total cost: {1 / best_ind.fitness.values[0]}')
-    if export_csv:
-        csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
-        csv_file = os.path.join(BASE_DIR, 'results', csv_file_name)
-        print(f'Write to file: {csv_file}')
-        make_dirs_for_file(path=csv_file)
-        if not exist(path=csv_file, overwrite=True):
-            with io.open(csv_file, 'wt', encoding='utf-8', newline='') as file_object:
-                fieldnames = [
-                    'generation',
-                    'evaluated_individuals',
-                    'min_fitness',
-                    'max_fitness',
-                    'avg_fitness',
-                    'std_fitness',
-                ]
-                writer = DictWriter(file_object, fieldnames=fieldnames, dialect='excel')
-                writer.writeheader()
-                for csv_row in csv_data:
-                    writer.writerow(csv_row)
