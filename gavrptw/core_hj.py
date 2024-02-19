@@ -25,6 +25,7 @@ calculate_cost(sub_route): [customer1, customer2,...,customerN] 이 들어왔을
 def sub_route_to_directions(sub_route, instance):
     # 형성된 subroute로 최단경로 생성 algorithm
     pass
+# please
 def check_add_subroute(sub_route, instance, customer):
     # 현재의 subroute에 customer를 추가할 수 있는지 check코드
     if True: # 현재 sub_route에 customer를 추가할 수 있는경우
