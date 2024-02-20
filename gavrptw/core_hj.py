@@ -9,7 +9,7 @@ from csv import DictWriter
 from deap import base, creator, tools
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
-from .ind2route_code import ind2route
+from .ind2route_code import ind2route, get_fixed_route_result
 from .sub_route_minimum_cost import sub_route_to_minimum_cost_path
 
 def print_route(route, merge=False):
@@ -31,16 +31,14 @@ def print_route(route, merge=False):
 
 
 def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
-    '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0,
-        delay_cost=0)'''
+    '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0)'''
     total_cost = 0
     route = ind2route(individual, instance, instance_list= instance_list)
     total_cost = 0
     max_vehicle = instance['max_vehicle_number']
     for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
         # 추가(차량 수 제약)
-        if len(route) > max_vehicle:
-            return(0.0,)
+        if len(route) > max_vehicle: return(0.0,)
         sub_route_time_cost = 0
         sub_route_distance = 0
         elapsed_time = 0
@@ -50,28 +48,9 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path([1,2,3,4], instance, instance_list=instance_list)
         final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
 
-        # if minimun_path[-1] != -1: minimun_path.append(-1)
-        # 제발 시발 ㅜ ㅜ
-        ##% sub_route 내에서 최단 경로를 찾는 코드가 개발된다면 들어갈 부분 End
+        # Final route 에 ODODOD의 케이스와의 비교처리 부분이 여기 들어가면 됨
+        fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod=True)
 
-        # for customer_id in sub_route:
-        #     instance_name = instance_list[customer_id]
-        #     now_instance = instance[instance_name]
-        #     # Calculate section distance
-        #     distance = instance['distance_matrix'][last_customer_id][customer_id]
-        #     # Update sub-route distance
-        #     sub_route_distance = sub_route_distance + distance
-        #     # Calculate time cost
-        #     arrival_time = elapsed_time + distance
-        #     time_cost = wait_cost * max(now_instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - now_instance['due_time'], 0)
-        #     # Update sub-route time cost
-        #     sub_route_time_cost = sub_route_time_cost + time_cost
-        #     # Update elapsed time
-        #     elapsed_time = arrival_time + now_instance['service_time']
-        #     # Update last customer ID
-        #     last_customer_id = customer_id
-        # Calculate transport cost
-        # sub_route_distance = sub_route_distance + instance['distance_matrix'][last_customer_id][0]
 
         sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
         # Obtain sub-route cost
@@ -109,16 +88,13 @@ def mut_inverse_indexes(individual):
 
 
 def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
-    '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost,
-        ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
-    if customize_data:
-        json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
-    else:
-        json_data_dir = os.path.join(BASE_DIR, 'data', 'json')
+    '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
+    if customize_data: json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
+    else: json_data_dir = os.path.join(BASE_DIR, 'data', 'json')
+
     json_file = os.path.join(json_data_dir, f'{instance_name}.json')
     instance = load_instance(json_file=json_file)
-    if instance is None:
-        return
+    if instance is None: return
     costs = [unit_cost, init_cost, wait_cost, delay_cost]
     creator.create('FitnessMax', base.Fitness, weights=(1.0, ))
     creator.create('Individual', list, fitness=creator.FitnessMax)
@@ -154,6 +130,9 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         offspring = toolbox.select(pop, len(pop))
         # Clone the selected individuals
         offspring = list(map(toolbox.clone, offspring))
+        # check offsprings duplicated population
+        assert sum([len(set(i)) for i in offspring]) == len(offspring) * ind_size, "offspring 내부에 겹치는 customer가 존재하는것 같음"
+
         # Apply crossover and mutation on the offspring
         for child1, child2 in zip(offspring[::2], offspring[1::2]):
             if random.random() < cx_pb:
@@ -197,8 +176,25 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     best_ind = tools.selBest(pop, 1)[0]
     print(f'Best individual: {best_ind}')
     print(f'Fitness: {best_ind.fitness.values[0]}')
-    print_route(ind2route(best_ind, instance, instance_list=ind_list))
     print(f'Total cost: {1 / best_ind.fitness.values[0]}')
+    # print_route(ind2route(best_ind, instance, instance_list=ind_list))
+
+    total_cost = 0
+    best_route = ind2route(best_ind, instance, ind_list)
+    best_sub_paths = []
+    print(f'HJ Changed output Print')
+    for idx_best, best_sub_route in enumerate(best_route):
+        final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
+        sub_route_transport_cost = init_cost + unit_cost * sub_route_distance  # 운영비용
+        # Obtain sub-route cost
+        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
+        sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
+        # Update total cost
+        total_cost = total_cost + sub_route_cost
+        best_sub_paths.append(final_route)
+        print(f"Sub_Route_{idx_best}: {best_sub_route}")
+        print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, final_route))) }")
+
     if export_csv:
         csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
         csv_file = os.path.join(BASE_DIR, 'results', csv_file_name)

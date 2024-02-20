@@ -37,6 +37,23 @@ def main():
         wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \
         cx_pb=cx_pb, mut_pb=mut_pb, n_gen=n_gen, export_csv=export_csv, customize_data=True if 'custom' in instance_name.lower() else False)
 
+def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
+    import os
+    from gavrptw import BASE_DIR
+    from gavrptw.utils_hj import load_instance
+
+    json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
+    json_file = os.path.join(json_data_dir, f'{instance_name}.json')
+    instance = load_instance(json_file=json_file)
+    if instance is None: return
+    # costs = [unit_cost, init_cost, wait_cost, delay_cost]
+    # Attribute generator
+    ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
+
+    for key in ind_list:
+        instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
+    ind_size = len(ind_list) # customer_X 의 개수 전체
+
 
 if __name__ == '__main__':
     main()

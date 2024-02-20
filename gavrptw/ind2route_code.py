@@ -37,11 +37,63 @@ return_time
 elapsed_time :: elapsed_time + instance['distance_matrix'][last_customer_id][customer_id] + service_time + return_time (경과시간+거리+기다림+복귀) 
 updated_arrival_time <= depart_ind_time : 해당 customer의 최종 출발시간보다 빨리 arrival 해야하니까
 """
-def sub_route_to_directions(sub_route, instance):
-    # 형성된 subroute로 최단경로 생성 algorithm
-    pass
+# 평균 재차인원: 총 재차인원(sum of 승차 - sum of 하차) / 정류장 수
+def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
 
-def check_add_subroute(sub_route, instance, customer, instance_list=[]): # [10003, 20004],instance, 30005
+    # 형성된 subroute로 최단경로 생성 algorithm O-D-O-D-O-D
+    total_cost, arrival_time, elapsed_time = 0, 0, 0
+    dist_matrix = instance['distance_matrix']
+    init_cost, unit_cost, wait_cost, delay_cost = costs
+    fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = [0,], 0, 0, 0
+    time_costs = []
+    last_customer_id = 0
+    total_demand, vehicle_load, updated_vehicle_load = 0, 0, 0
+    for instance_idx in sub_route:
+        instance_customer_name = instance_list[instance_idx]
+        instance_customer = instance[instance_customer_name]
+        origin_idx, destination_idx = instance_customer['origin'], instance_customer['destination'] if instance_customer['destination'] != 999 else -1  # 0: origin, -1: 종착지
+        demand, service_time = instance_customer['demand'], instance_customer['service_time']
+        total_demand += demand
+        updated_vehicle_load = vehicle_load + demand
+        return_time = dist_matrix[destination_idx][-1]
+
+        # time_cost는 현재 destination으로 진행되기 전의것으로 계산해줌 ,, 그래야하지 않나??
+        time_costs.append(wait_cost * max(instance_customer['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - instance_customer['due_time'], 0))
+
+        updated_elapsed_time = elapsed_time + dist_matrix[last_customer_id][origin_idx] + dist_matrix[origin_idx][destination_idx] + service_time + return_time
+        updated_arrival_time_origin = arrival_time + dist_matrix[last_customer_id][origin_idx]
+        updated_arrival_time_dest = updated_arrival_time_origin + dist_matrix[origin_idx][destination_idx] + service_time
+        elapsed_time = updated_elapsed_time - return_time
+        arrival_time = updated_arrival_time_dest
+        vehicle_load = updated_vehicle_load
+        fixed_sub_route_distance += dist_matrix[last_customer_id][origin_idx] + dist_matrix[origin_idx][destination_idx]
+        last_customer_id = destination_idx
+        fixed_final_route.extend([origin_idx, destination_idx])
+
+    if fixed_final_route[-1] != -1: # 현재의 ODODOD에서는 999(Destination)을 가지않고있었던 경우
+        last_node = fixed_final_route[-1]
+        GOTOHOME_Distance = dist_matrix[last_node][-1]
+        fixed_final_route.append(-1)
+        fixed_sub_route_distance+=GOTOHOME_Distance
+
+
+    # Distance 관련 계산
+    # Calculate transport cost (운영비용)
+    sub_route_transport_cost = init_cost + unit_cost * fixed_sub_route_distance
+    # Obtain sub-route cost (통행비용 -- 차량수에따른 추가비용까지 존재함)
+    fixed_sub_route_time_cost = sum(time_costs)
+
+    # Calculate transport cost (운영비용)
+    sub_route_distance = fixed_sub_route_distance
+    fixed_sub_route_transport_cost = init_cost + unit_cost * sub_route_distance + 1 * 10
+    fixed_sub_route_transport_cost += fixed_sub_route_time_cost
+
+    # 평균 재차인원
+    평균재차인원 = total_demand / len(sub_route)
+
+    return fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost
+
+def check_add_subroute(sub_route, instance, customer, instance_list): # [10003, 20004],instance, 30005
     # 현재의 subroute에 customer를 추가할 수 있는지 check코드
     vehicle_capacity = 100 # instance['vehicle_capacity']
     depart_due_time = instance['depart_dest']['due_time'] # destination의 due_time까진 도착해야한다
@@ -52,8 +104,8 @@ def check_add_subroute(sub_route, instance, customer, instance_list=[]): # [1000
 
     # sub_route에 대한 용향(vihicle_load), 경과시간(elapsed_time), 도착시간(arrival_time)
     for sub_route_cust in sub_route:
-        instance_customer = instance_list[sub_route_cust]
-        instance_customer_1 = instance[instance_customer]
+        instance_customer_name = instance_list[sub_route_cust]
+        instance_customer_1 = instance[instance_customer_name]
         demand = instance_customer_1['demand']
         origin_idx, destination_idx = instance_customer_1['origin'], instance_customer_1['destination'] if instance_customer_1['destination'] != 999 else -1 # 0: origin, -1: 종착지
         updated_vehicle_load = vehicle_load + demand
@@ -94,7 +146,6 @@ def check_add_subroute(sub_route, instance, customer, instance_list=[]): # [1000
         return True
     else: # 추가할 수 없는 경우
         return False
-def change_customer(customer): pass
 def ind2route(individual, instance, instance_list=[]):
     route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
     # Initialize a sub-route
@@ -103,7 +154,7 @@ def ind2route(individual, instance, instance_list=[]):
     idx = 0
     # For test
     # individual = [0,1,2,3]
-    while idx < len(individual) :
+    while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         if check_add_subroute(sub_route, instance, individual[idx], instance_list):
             sub_route.append(individual[idx])
         else:
@@ -118,55 +169,3 @@ def ind2route(individual, instance, instance_list=[]):
 
 
 
-
-
-
-# def sub_route_to_minimum_cost_path(sub_route, instance, instance_list=[]):
-#     node_list = set()
-#     # node_list.add(0)
-#     dist_matrix = instance['distance_matrix']
-#     graph = {}
-#     starting_point = 0
-#     # graph = {
-#     #     'A': {'B': 8, 'C': 1, 'D': 2},
-#     #     'B': {},
-#     #     'C': {'B': 5, 'D': 2},
-#     #     'D': {'E': 3, 'F': 5},
-#     #     'E': {'F': 1},
-#     #     'F': {'A': 5}
-#     # }
-#     # init node_list
-#     for idx, instance_idx in enumerate(sub_route): # 먼저 sub_route 에 존재하는 customer에 대한 origin, destination 처리
-#         inst = instance_list[instance_idx]
-#         ori, dest = list(map(int, inst.split('_')[-1].split('000')))
-#         node_list.add(ori)
-#         node_list.add(dest if dest!=999 else -1)
-#         if idx==0: starting_point = ori
-#
-#     # make graph
-#     for ori in node_list:
-#         for dest in node_list:
-#             graph[ori] = {destination: dist_matrix[ori][destination] for destination in list(filter(lambda x: x != ori, node_list))}
-#     distances, shortest_path = dijkstra(graph, 0)
-#     print(distances)
-#     return shortest_path
-#
-# def dijkstra(graph, start):
-#     distances = {node: float('inf') for node in graph}  # start로 부터의 거리 값을 저장하기 위함
-#     distances[start] = 0  # 시작 값은 0이어야 함
-#     queue = []
-#     heapq.heappush(queue, [distances[start], start])  # 시작 노드부터 탐색 시작 하기 위함.
-#     path = []
-#     while queue:  # queue에 남아 있는 노드가 없으면 끝
-#         current_distance, current_destination = heapq.heappop(queue)  # 탐색 할 노드, 거리를 가져옴.
-#
-#         if distances[current_destination] < current_distance:  # 기존에 있는 거리보다 길다면, 볼 필요도 없음
-#             continue
-#
-#         for new_destination, new_distance in graph[current_destination].items():
-#             distance = current_distance + new_distance  # 해당 노드를 거쳐 갈 때 거리
-#             if distance < distances[new_destination]:  # 알고 있는 거리 보다 작으면 갱신
-#                 distances[new_destination] = distance
-#                 heapq.heappush(queue, [distance, new_destination])  # 다음 인접 거리를 계산 하기 위해 큐에 삽입
-#         path.append(current_destination)
-#     return distances, path
