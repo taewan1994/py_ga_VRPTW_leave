@@ -158,7 +158,7 @@ def text2json_new(customize=False, json_name=''):
     with io.open(text_file, 'rt', encoding='utf-8', newline='') as file_object:
         for line_count, line in enumerate(file_object, start=1):
             if line_count <= 9:
-                if line_count in [2, 3, 4, 6, 7, 8, 9]:
+                if line_count in [2, 3, 4, 7, 8, 9]:
                     pass
                 elif line_count == 1:
                     # <Instance name>
@@ -168,6 +168,9 @@ def text2json_new(customize=False, json_name=''):
                     values = line.strip().split()
                     json_data['max_vehicle_number'] = int(values[0])
                     json_data['vehicle_capacity'] = float(values[1])
+                elif line_count == 6 and 'fixed' in json_name:
+                    json_data['fixed_route'] = list(map(int, line.strip().split('-')))
+
             else:
                 values = line.strip().split()
                 if values:
@@ -181,7 +184,7 @@ def text2json_new(customize=False, json_name=''):
                     if origin==0: # 0은 origin으로 처리
                         json_data['depart_origin'] = temp
                         json_data_for_distance['depart_origin'] = temp
-                    elif origin==999: # 999는 destination 으로 처리
+                    elif origin==9999: # 9999는 destination 으로 처리
                         json_data['depart_dest'] = temp
                         json_data_for_distance['depart_dest'] = temp
                     else:

@@ -9,7 +9,8 @@ def main():
     '''main()'''
     # text2json(customize=True)
     # jsonname='hj_2' # 앞으로 쓸 커스텀 데이터 (DEST있는) 에서는 Customized_Data_XXXXX.txt 의 XXXXX부분만 여기 적어주면 됨
-    jsonname='tw_2' # 앞으로 쓸 커스텀 데이터 (DEST있는) 에서는 Customized_Data_XXXXX.txt 의 XXXXX부분만 여기 적어주면 됨
+    # jsonname='tw_2' # 앞으로 쓸 커스텀 데이터 (DEST있는) 에서는 Customized_Data_XXXXX.txt 의 XXXXX부분만 여기 적어주면 됨
+    jsonname='hj_fixed_1' # 앞으로 쓸 커스텀 데이터 (DEST있는) 에서는 Customized_Data_XXXXX.txt 의 XXXXX부분만 여기 적어주면 됨
     text2json_new(customize=True, json_name=jsonname)
 
 

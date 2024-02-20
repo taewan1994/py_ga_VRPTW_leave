@@ -7,10 +7,11 @@ NUMBER     CAPACITY
 CUSTOMER
 CUST NO.  XCOORD.   YCOORD.    DEMAND   READY TIME  DUE DATE   SERVICE   TIME   DEST
 
+    0       0         0          0          0          0         0              0
     1       1         1         10          0          3         1              4
     1       1         1         10          0          3         1              2
     2       5         1         30          1          4         1              3
-    3       2         1         10          1.5       4.5        1              999
-    4       1         4         10          2          5         1              5
-    5       2         5         10          15        18         1              999
-    999     5         5          0          0         30         0              999
+    3       3         2         10          1.5       4.5        1              9999
+    4       2         4         10          2          5         1              5
+    5       3         5         10          15        18         1              9999
+    9999    5         5          0          0         30         0              9999

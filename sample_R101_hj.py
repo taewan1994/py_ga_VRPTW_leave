@@ -4,14 +4,15 @@
 
 import random
 from gavrptw.core_hj import run_gavrptw
-
+from gavrptw.core_hj_fixed_path import run_vrptw_fixed
 
 def main():
     '''main()'''
     random.seed(64)
 
     # instance_name = 'Customized_Data_hj2'
-    instance_name = 'Customized_Data_tw2'
+    # instance_name = 'Customized_Data_tw2'
+    instance_name = 'Customized_Data_hj_fixed_1'
     """
     origin : 0~100 
     destination: 900~999
@@ -32,8 +33,12 @@ def main():
     n_gen = 100
 
     export_csv = False # csv로 저장하고싶으면 여기에 True 입력하기
-
-    run_gavrptw(instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
+    if 'fixed' in instance_name.lower():
+        run_vrptw_fixed(instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
+            wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \
+            cx_pb=cx_pb, mut_pb=mut_pb, n_gen=n_gen, export_csv=export_csv, customize_data=True if 'custom' in instance_name.lower() else False)
+    else:
+        run_gavrptw(instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
         wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \
         cx_pb=cx_pb, mut_pb=mut_pb, n_gen=n_gen, export_csv=export_csv, customize_data=True if 'custom' in instance_name.lower() else False)
 
