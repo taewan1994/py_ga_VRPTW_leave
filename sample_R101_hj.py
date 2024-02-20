@@ -12,12 +12,14 @@ def main():
 
     # instance_name = 'Customized_Data_hj2'
     # instance_name = 'Customized_Data_tw2'
+
     instance_name = 'Customized_Data_hj_fixed_1'
+
     """
-    origin : 0~100 
-    destination: 900~999
-    customers: 100~899
-    여기서 사용될 Customized_Data 에서는 customer(node)의 수를 100~899 까지의 개수 (max 800개) 까지의 노드 수만 계산하고자 만들어진 코드임 
+    origin : 0 
+    destination: 99999
+    customers: 1~89999
+    여기서 사용될 Customized_Data 에서는 customer(node)의 수를 1~89999 까지의 개수 (max 90000개) 까지의 노드 수만 계산하고자 만들어진 코드임 
     """
 
     unit_cost = 8.0

@@ -184,7 +184,7 @@ def text2json_new(customize=False, json_name=''):
                     if origin==0: # 0은 origin으로 처리
                         json_data['depart_origin'] = temp
                         json_data_for_distance['depart_origin'] = temp
-                    elif origin==9999: # 9999는 destination 으로 처리
+                    elif origin==99999: # 99999는 destination 으로 처리
                         json_data['depart_dest'] = temp
                         json_data_for_distance['depart_dest'] = temp
                     else:

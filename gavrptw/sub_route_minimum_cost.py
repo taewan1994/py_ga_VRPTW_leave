@@ -14,7 +14,7 @@ def sub_route_to_minimum_cost_path(sub_route, instance, instance_list=[], costs=
         inst = instance_list[instance_idx] # "customer_10003={,,,}", "customer_20004" ,,, 들이 나올예정
         ori, dest = list(map(int, inst.split('_')[-1].split('000')))
         node_origins.add(ori)
-        node_destinations.add(dest if dest!=9999 else -1)
+        node_destinations.add(dest if dest!=99999 else -1)
         sub_route_distance += instance[instance_list[instance_idx]]['service_time'] # 모든 서비스타임은 한번씩 미리 더해놔줘버림 (뒤에선 service time 고려하지 않음)
         node_origin_dict[ori].append(instance[inst])
     all_nodes = node_origins.union(node_destinations)

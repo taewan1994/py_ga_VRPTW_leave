@@ -36,7 +36,7 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
         inst = instance[instance_idx]  # "customer_10003={,,,}", "customer_20004" ,,, 들이 나올예정
         ori, dest = list(map(int, instance_idx.split('_')[-1].split('000')))
         node_origins.add(ori)
-        node_destinations.add(dest if dest != 9999 else -1)
+        node_destinations.add(dest if dest != 99999 else -1)
         node_origin_dict[ori].append(inst)
 
     if instance['fixed_route'][-1] != -1 : instance['fixed_route'].append(-1)
@@ -58,7 +58,7 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
         # 승차
         elapsed_time = updated_arrival_time
         for idx_origin, instance_same_origin in enumerate(node_origin_dict[node_idx]):
-            origin_idx, destination_idx = instance_same_origin['origin'], instance_same_origin['destination'] if instance_same_origin['destination'] != 9999 else -1  # 0: origin, -1: 종착지
+            origin_idx, destination_idx = instance_same_origin['origin'], instance_same_origin['destination'] if instance_same_origin['destination'] != 99999 else -1  # 0: origin, -1: 종착지
             node_off_dic[destination_idx] += instance_same_origin['demand']
             demand, service_time = instance_same_origin['demand'], instance_same_origin['service_time']
             total_demand += demand

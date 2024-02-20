@@ -51,7 +51,7 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
     for instance_idx in sub_route:
         instance_customer_name = instance_list[instance_idx]
         instance_customer = instance[instance_customer_name]
-        origin_idx, destination_idx = instance_customer['origin'], instance_customer['destination'] if instance_customer['destination'] != 9999 else -1  # 0: origin, -1: 종착지
+        origin_idx, destination_idx = instance_customer['origin'], instance_customer['destination'] if instance_customer['destination'] != 99999 else -1  # 0: origin, -1: 종착지
         demand, service_time = instance_customer['demand'], instance_customer['service_time']
         total_demand += demand
         updated_vehicle_load = vehicle_load + demand
@@ -70,7 +70,7 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
         last_customer_id = destination_idx
         fixed_final_route.extend([origin_idx, destination_idx])
 
-    if fixed_final_route[-1] != -1: # 현재의 ODODOD에서는 9999(Destination)을 가지않고있었던 경우
+    if fixed_final_route[-1] != -1: # 현재의 ODODOD에서는 99999(Destination)을 가지않고있었던 경우
         last_node = fixed_final_route[-1]
         GOTOHOME_Distance = dist_matrix[last_node][-1]
         fixed_final_route.append(-1)
@@ -106,7 +106,7 @@ def check_add_subroute(sub_route, instance, customer, instance_list): # [10003, 
         instance_customer_name = instance_list[sub_route_cust]
         instance_customer_1 = instance[instance_customer_name]
         demand = instance_customer_1['demand']
-        origin_idx, destination_idx = instance_customer_1['origin'], instance_customer_1['destination'] if instance_customer_1['destination'] != 9999 else -1 # 0: origin, -1: 종착지
+        origin_idx, destination_idx = instance_customer_1['origin'], instance_customer_1['destination'] if instance_customer_1['destination'] != 99999 else -1 # 0: origin, -1: 종착지
         updated_vehicle_load = vehicle_load + demand
         depart_ind_time = instance_customer_1['due_time'] # customer의 due_time, due_time: 해당 시간을 넘겨서 출발할 수 없다
         service_time = instance_customer_1['service_time']
@@ -125,7 +125,7 @@ def check_add_subroute(sub_route, instance, customer, instance_list): # [10003, 
 
     now_customer_idx = instance_list[customer]
     instance_now = instance[now_customer_idx]
-    origin_idx, destination_idx = instance_now['origin'], instance_now['destination'] if instance_now['destination'] != 9999 else -1  # 0: origin, -1: 종착지
+    origin_idx, destination_idx = instance_now['origin'], instance_now['destination'] if instance_now['destination'] != 99999 else -1  # 0: origin, -1: 종착지
     updated_vehicle_load = vehicle_load + instance_now['demand']
     depart_ind_time = instance_now['due_time']  # customer의 due_time, due_time: 해당 시간을 넘겨서 출발할 수 없다
     service_time = instance_now['service_time']
