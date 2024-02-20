@@ -63,8 +63,8 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         # Update total cost
         total_cost = total_cost + sub_route_cost
         total_distance += sub_route_distance
-    # fitness = 1.0 / total_cost
-    fitness = 1.0 / total_distance
+    fitness = 1.0 / total_cost
+    # fitness = 1.0 / total_distance
     return (fitness, )
 
 
@@ -186,20 +186,31 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     # print_route(ind2route(best_ind, instance, instance_list=ind_list))
 
     total_cost = 0
+    fixed_total_cost=0
     best_route = ind2route(best_ind, instance, ind_list)
     best_sub_paths = []
-    print(f'HJ Changed output Print')
+    best_fixed_paths=[]
+    print(f'HJ Changed output Print\n')
     for idx_best, best_sub_route in enumerate(best_route):
+        print(f"\n")
         final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
-        sub_route_transport_cost = init_cost + unit_cost * sub_route_distance  # 운영비용
         # Obtain sub-route cost
-        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
         sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
         # Update total cost
         total_cost = total_cost + sub_route_cost
         best_sub_paths.append(final_route)
         print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_cost}")
         print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, final_route))) }")
+
+        fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(best_sub_route, instance, ind_list, costs, is_odod=True)
+        # Obtain sub-route cost
+        fixed_sub_route_cost = fixed_sub_route_time_cost + fixed_sub_route_transport_cost + len(best_route) * 10
+        # Update total cost
+        fixed_total_cost = fixed_total_cost + fixed_sub_route_cost
+        best_fixed_paths.append(fixed_final_route)
+        print(f"FIXED_Sub_Route_{idx_best}: {best_sub_route}, Cost: {fixed_sub_route_cost}")
+        print(f"FIXED_Sub_Path_{idx_best}: {' -> '.join(list(map(str, fixed_final_route)))}")
+
 
     if export_csv:
         csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
