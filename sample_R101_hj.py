@@ -31,7 +31,7 @@ def main():
     mut_pb = 0.01
     n_gen = 100
 
-    export_csv = True
+    export_csv = False # csv로 저장하고싶으면 여기에 True 입력하기
 
     run_gavrptw(instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
         wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \

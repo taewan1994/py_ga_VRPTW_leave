@@ -32,9 +32,8 @@ def print_route(route, merge=False):
 
 def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0)'''
-    total_cost = 0
+    total_cost, total_distance = 0, 0
     route = ind2route(individual, instance, instance_list= instance_list)
-    total_cost = 0
     max_vehicle = instance['max_vehicle_number']
     for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
         # 추가(차량 수 제약)
@@ -44,21 +43,28 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         elapsed_time = 0
         last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
 
-        ##% sub_route 내에서 최단 경로를 찾는 코드가 개발된다면 들어갈 부분 Start
+
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path([1,2,3,4], instance, instance_list=instance_list)
-        final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
+        dynamic_final_route, dynamic_sub_route_distance, dynamic_sub_route_time_cost, dynamic_sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
 
         # Final route 에 ODODOD의 케이스와의 비교처리 부분이 여기 들어가면 됨
         fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod=True)
 
-
+        if dynamic_sub_route_time_cost <= fixed_sub_route_time_cost: # Dynamic 채택
+            sub_route_time_cost = dynamic_sub_route_time_cost
+            sub_route_distance = dynamic_sub_route_distance
+        else: # Fixed 채택
+            sub_route_time_cost = fixed_sub_route_time_cost
+            sub_route_distance = fixed_sub_route_distance
         sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
         sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(route) * 10
         # Update total cost
         total_cost = total_cost + sub_route_cost
-    fitness = 1.0 / total_cost
+        total_distance += sub_route_distance
+    # fitness = 1.0 / total_cost
+    fitness = 1.0 / total_distance
     return (fitness, )
 
 
@@ -192,7 +198,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         # Update total cost
         total_cost = total_cost + sub_route_cost
         best_sub_paths.append(final_route)
-        print(f"Sub_Route_{idx_best}: {best_sub_route}")
+        print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_cost}")
         print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, final_route))) }")
 
     if export_csv:

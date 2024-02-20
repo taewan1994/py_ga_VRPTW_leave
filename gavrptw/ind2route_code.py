@@ -43,7 +43,7 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
     # 형성된 subroute로 최단경로 생성 algorithm O-D-O-D-O-D
     total_cost, arrival_time, elapsed_time = 0, 0, 0
     dist_matrix = instance['distance_matrix']
-    init_cost, unit_cost, wait_cost, delay_cost = costs
+    unit_cost, init_cost, wait_cost, delay_cost = costs  # costs = [unit_cost, init_cost, wait_cost, delay_cost]
     fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = [0,], 0, 0, 0
     time_costs = []
     last_customer_id = 0
@@ -57,14 +57,14 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
         updated_vehicle_load = vehicle_load + demand
         return_time = dist_matrix[destination_idx][-1]
 
-        # time_cost는 현재 destination으로 진행되기 전의것으로 계산해줌 ,, 그래야하지 않나??
-        time_costs.append(wait_cost * max(instance_customer['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - instance_customer['due_time'], 0))
 
         updated_elapsed_time = elapsed_time + dist_matrix[last_customer_id][origin_idx] + dist_matrix[origin_idx][destination_idx] + service_time + return_time
         updated_arrival_time_origin = arrival_time + dist_matrix[last_customer_id][origin_idx]
         updated_arrival_time_dest = updated_arrival_time_origin + dist_matrix[origin_idx][destination_idx] + service_time
         elapsed_time = updated_elapsed_time - return_time
         arrival_time = updated_arrival_time_dest
+        # time_cost는 update된 arrival time이 현재 Origin에 도착한 순간의 값으로 계산해줌
+        time_costs.append(wait_cost * max(instance_customer['ready_time'] - updated_arrival_time_origin, 0) + delay_cost * max(updated_arrival_time_origin - instance_customer['due_time'], 0))
         vehicle_load = updated_vehicle_load
         fixed_sub_route_distance += dist_matrix[last_customer_id][origin_idx] + dist_matrix[origin_idx][destination_idx]
         last_customer_id = destination_idx
@@ -80,13 +80,12 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
     # Distance 관련 계산
     # Calculate transport cost (운영비용)
     sub_route_transport_cost = init_cost + unit_cost * fixed_sub_route_distance
-    # Obtain sub-route cost (통행비용 -- 차량수에따른 추가비용까지 존재함)
+    # Obtain sub-route cost (통행비용 -- 차량수에따른 추가비용은 eval_vrptw에서 처리해주므로 여기선 X )
     fixed_sub_route_time_cost = sum(time_costs)
 
     # Calculate transport cost (운영비용)
     sub_route_distance = fixed_sub_route_distance
-    fixed_sub_route_transport_cost = init_cost + unit_cost * sub_route_distance + 1 * 10
-    fixed_sub_route_transport_cost += fixed_sub_route_time_cost
+    fixed_sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
 
     # 평균 재차인원
     평균재차인원 = total_demand / len(sub_route)

@@ -1,7 +1,7 @@
 from collections import defaultdict
 
 def sub_route_to_minimum_cost_path(sub_route, instance, instance_list=[], costs=[1.0, 0, 0, 0]):
-    init_cost, unit_cost, wait_cost, delay_cost = costs
+    unit_cost, init_cost, wait_cost, delay_cost = costs # costs = [unit_cost, init_cost, wait_cost, delay_cost]
     sub_route_cost, sub_route_distance = 0, 0
     route = [0]
     node_origin_dict = defaultdict(list)
@@ -23,11 +23,11 @@ def sub_route_to_minimum_cost_path(sub_route, instance, instance_list=[], costs=
         node_distances[ori_all_nodes] = {destination: dist_matrix[ori_all_nodes][destination] for destination in all_nodes} # list(filter(lambda x: x != ori, all_nodes))
 
     # Greedy shortest whole path algorithm
-    # 먼저 Origin 들에 대한 최단경로 생성
+    # [[[[[[[[[[[[[[[[[먼저 Origin 들에 대한 최단경로 생성]]]]]]]]]]]]]]]]]]]
     # now_node=0 # 초기 출발은 0 에서 시작
-    ori_path, ori_distance, ori_time_cost = hj_dijkstra(0, node_origin_dict, node_distances, isorigin=True, costs=costs, next_node_test=node_origins, destination_distances=dist_matrix[-1])
+    ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = hj_dijkstra(0, node_origin_dict, node_distances, isorigin=True, costs=costs, next_node_test=node_origins, destination_distances=dist_matrix[-1], arrival_time=0, elapsed_time=0)
     # 이후, Origin의 최단경로 마지막 지점에서 부터 시작
-    dest_path, dest_distance, dest_time_cost = hj_dijkstra(ori_path[-1], node_origin_dict, node_distances, isorigin=False, costs=costs, next_node_test=node_destinations, destination_distances=dist_matrix[-1])
+    dest_path, dest_distance, dest_time_cost, dest_arrival_time,dest_elapsed_time = hj_dijkstra(ori_path[-1], node_origin_dict, node_distances, isorigin=False, costs=costs, next_node_test=node_destinations, destination_distances=dist_matrix[-1], arrival_time=ori_arrival_time, elapsed_time=ori_elapsed_time)
 
     # Calculate transport cost (운영비용)
     sub_route_distance = ori_distance + dest_distance
@@ -46,17 +46,17 @@ def sub_route_to_minimum_cost_path(sub_route, instance, instance_list=[], costs=
         final_route = ori_path + dest_path
     return final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost
 
-def hj_dijkstra(start, node_origin_dict, node_distances, isorigin=True, costs=[1.0, 0, 0, 0], next_node_test=[], destination_distances=[]):
+def hj_dijkstra(start, node_origin_dict, node_distances, isorigin=True, costs=[1.0, 0, 0, 0], next_node_test=[], destination_distances=[], arrival_time=0, elapsed_time=0):
     init_cost, unit_cost, wait_cost, delay_cost = costs
     node_now, queue = start, [start]
-    elapsed_time, arrival_time = 0, 0
+    # elapsed_time, arrival_time = 0, 0
     sub_route_time_cost, total_distance = 0, 0
     while len(queue) < len(node_origin_dict.items()) + 1 and queue[-1] != -1 :
         node_now = queue[-1]
         temp_node_distances = [[v, k] for k, v in node_distances[node_now].items()]
 
         # 갔던곳 또 가는 이슈 처리 start
-        temp_node_distances = list(filter(lambda x: x[1] not in queue and x[1] in next_node_test, temp_node_distances))
+        temp_node_distances = list(filter(lambda x: (x[1] not in queue) and (x[1] in next_node_test) and (x[1] != -1), temp_node_distances))
         if temp_node_distances==[] and not isorigin:
             shortest_next_node_distances, shortest_next_node_number = node_distances[node_now], -1
             node_distances[node_now][-1] = destination_distances[node_now]
@@ -75,11 +75,13 @@ def hj_dijkstra(start, node_origin_dict, node_distances, isorigin=True, costs=[1
         # 만약 1번 node에 도착한 customer가 2개 이상일 경우의 처리를 위한 아래코드임 (동일 origin에 도착한 customer가 2개이상이 아닐경우엔 고민하지 않아도됨)
         for instance in instance_next:
             # Calculate time cost
-            time_cost = wait_cost * max(instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - instance['due_time'], 0)
+            time_cost = wait_cost * max(instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - instance['due_time'], 0) if isorigin else 0
             # Update sub-route time cost
             sub_route_time_cost += time_cost
             # Update elapsed time
-            elapsed_time = arrival_time + instance['service_time']
+            elapsed_time = arrival_time
+            if isorigin : elapsed_time += instance['service_time']
+
         queue.append(shortest_next_node_number)
 
     # Calculate transport cost
@@ -90,4 +92,4 @@ def hj_dijkstra(start, node_origin_dict, node_distances, isorigin=True, costs=[1
 
     # sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
 
-    return queue, sub_route_distance, sub_route_time_cost
+    return queue, sub_route_distance, sub_route_time_cost, arrival_time, elapsed_time
