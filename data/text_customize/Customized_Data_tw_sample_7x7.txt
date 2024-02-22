@@ -1,4 +1,4 @@
-Customized_Data_tw2
+Customized_Data_tw2_sample_7x7
 
 VEHICLE
 NUMBER     CAPACITY
