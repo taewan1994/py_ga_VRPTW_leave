@@ -11,7 +11,7 @@ def main():
     random.seed(64)
 
     # instance_name = 'Customized_Data_hj2'
-    instance_name = 'Customized_Data_tw2_sample_7x7_route_1'
+    instance_name = 'Customized_Data_tw2_sample_7x7_1'
 
     #instance_name = 'Customized_Data_hj_fixed_1'
 
@@ -28,11 +28,11 @@ def main():
     delay_cost = 1.5
 
    # ind_size = 25
-    ind_size = 100
+    ind_size = 15
     pop_size = 100
     cx_pb = 0.85
     mut_pb = 0.01
-    n_gen = 100
+    n_gen = 1000
 
     export_csv = False # csv로 저장하고싶으면 여기에 True 입력하기
     if 'fixed' in instance_name.lower():

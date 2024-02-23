@@ -314,7 +314,7 @@
         },
         "demand": 0,
         "destination": 99999,
-        "due_time": 30.0,
+        "due_time": 300.0,
         "ready_time": 0.0,
         "service_time": 0.0
     },
@@ -431,6 +431,6 @@
         ]
     ],
     "instance_name": "Customized_Data_tw2_sample_7x7",
-    "max_vehicle_number": 5,
+    "max_vehicle_number": 10,
     "vehicle_capacity": 15.0
 }

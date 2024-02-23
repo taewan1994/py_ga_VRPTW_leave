@@ -61,7 +61,7 @@
         },
         "demand": 2,
         "destination": 99999,
-        "due_time": 10.0,
+        "due_time": 30.0,
         "ready_time": 5.0,
         "service_time": 1.0
     },
@@ -73,7 +73,7 @@
         "demand": 1,
         "destination": 4,
         "due_time": 24.0,
-        "ready_time": 10.0,
+        "ready_time": 7.0,
         "service_time": 3.0
     },
     "customer_20005": {
@@ -84,7 +84,7 @@
         "demand": 3,
         "destination": 5,
         "due_time": 24.0,
-        "ready_time": 10.0,
+        "ready_time": 7.0,
         "service_time": 3.0
     },
     "customer_20006": {
@@ -95,7 +95,7 @@
         "demand": 2,
         "destination": 6,
         "due_time": 24.0,
-        "ready_time": 10.0,
+        "ready_time": 7.0,
         "service_time": 3.0
     },
     "customer_20007": {
@@ -106,7 +106,7 @@
         "demand": 1,
         "destination": 7,
         "due_time": 24.0,
-        "ready_time": 10.0,
+        "ready_time": 7.0,
         "service_time": 3.0
     },
     "customer_200099999": {
@@ -117,7 +117,7 @@
         "demand": 4,
         "destination": 99999,
         "due_time": 24.0,
-        "ready_time": 10.0,
+        "ready_time": 7.0,
         "service_time": 3.0
     },
     "customer_30002": {
@@ -127,7 +127,7 @@
         },
         "demand": 1,
         "destination": 2,
-        "due_time": 18.0,
+        "due_time": 22.0,
         "ready_time": 15.0,
         "service_time": 1.0
     },
@@ -138,7 +138,7 @@
         },
         "demand": 1,
         "destination": 4,
-        "due_time": 18.0,
+        "due_time": 23.0,
         "ready_time": 15.0,
         "service_time": 1.0
     },
@@ -149,7 +149,7 @@
         },
         "demand": 1,
         "destination": 5,
-        "due_time": 18.0,
+        "due_time": 23.0,
         "ready_time": 15.0,
         "service_time": 1.0
     },
@@ -160,7 +160,7 @@
         },
         "demand": 2,
         "destination": 6,
-        "due_time": 18.0,
+        "due_time": 25.0,
         "ready_time": 15.0,
         "service_time": 1.0
     },
@@ -281,7 +281,7 @@
         },
         "demand": 0,
         "destination": 99999,
-        "due_time": 30.0,
+        "due_time": 50.0,
         "ready_time": 0.0,
         "service_time": 0.0
     },

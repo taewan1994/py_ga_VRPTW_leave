@@ -37,7 +37,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
     max_vehicle = instance['max_vehicle_number']
     for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
         # 추가(차량 수 제약)
-        if len(route) > max_vehicle: return(0.0,)
+        #if len(route) > max_vehicle: return(0.1e-50,)
         sub_route_time_cost = 0
         sub_route_distance = 0
         elapsed_time = 0
@@ -59,12 +59,12 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
-        sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(route) * 10
+        sub_route_cost = sub_route_time_cost + sub_route_transport_cost
         # Update total cost
-        total_cost = total_cost + sub_route_cost
+        total_cost = total_cost + sub_route_cost + len(route) * 1000
         total_distance += sub_route_distance
-    fitness = 1.0 / total_cost
-    # fitness = 1.0 / total_distance
+    #fitness = 1.0 / total_cost
+    fitness = 1.0 / total_distance
     return (fitness, )
 
 
