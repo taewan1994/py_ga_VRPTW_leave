@@ -11,7 +11,8 @@ from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 from .ind2route_code import ind2route, get_fixed_route_result
 from .sub_route_minimum_cost import sub_route_to_minimum_cost_path
-
+from .new_path_finder import new_path_find
+import time
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
     route_str = 'O'
@@ -33,35 +34,41 @@ def print_route(route, merge=False):
 def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0)'''
     total_cost, total_distance = 0, 0
-    route = ind2route(individual, instance, instance_list, costs)
+    routes = ind2route(individual, instance, instance_list, costs)
     max_vehicle = instance['max_vehicle_number']
-    for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
+    for sub_route in routes: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
+
+        temp = new_path_find(sub_route, instance, instance_list, costs)
+        if temp:
+            path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
         # 추가(차량 수 제약)
         #if len(route) > max_vehicle: return(0.1e-50,)
-        sub_route_time_cost = 0
-        sub_route_distance = 0
-        elapsed_time = 0
-        last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
+        # sub_route_time_cost = 0
+        # sub_route_distance = 0
+        # elapsed_time = 0
+        # last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
 
+        #
+        # # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path([1,2,3,4], instance, instance_list=instance_list)
+        # dynamic_final_route, dynamic_sub_route_distance, dynamic_sub_route_time_cost, dynamic_sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
+        #
+        # # Final route 에 ODODOD의 케이스와의 비교처리 부분이 여기 들어가면 됨
+        # fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod=True)
+        #
+        # if dynamic_sub_route_time_cost <= fixed_sub_route_time_cost: # Dynamic 채택
+        #     sub_route_time_cost = dynamic_sub_route_time_cost
+        #     sub_route_distance = dynamic_sub_route_distance
+        # else: # Fixed 채택
+        #     sub_route_time_cost = fixed_sub_route_time_cost
+        #     sub_route_distance = fixed_sub_route_distance
 
-        # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path([1,2,3,4], instance, instance_list=instance_list)
-        dynamic_final_route, dynamic_sub_route_distance, dynamic_sub_route_time_cost, dynamic_sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
-
-        # Final route 에 ODODOD의 케이스와의 비교처리 부분이 여기 들어가면 됨
-        fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod=True)
-
-        if dynamic_sub_route_time_cost <= fixed_sub_route_time_cost: # Dynamic 채택
-            sub_route_time_cost = dynamic_sub_route_time_cost
-            sub_route_distance = dynamic_sub_route_distance
-        else: # Fixed 채택
-            sub_route_time_cost = fixed_sub_route_time_cost
-            sub_route_distance = fixed_sub_route_distance
-        sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
+        # sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
-        sub_route_cost = sub_route_time_cost + sub_route_transport_cost
+        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost
+
         # Update total cost
-        total_cost = total_cost + sub_route_cost + len(route) * 1000
+        total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
     #fitness = 1.0 / total_cost
     fitness = 1.0 / total_distance
@@ -130,7 +137,9 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         ind.fitness.values = fit
     print(f'  Evaluated {len(pop)} individuals')
     # Begin the evolution
+    start_time = time.time()
     for gen in range(n_gen):
+        print(f"{gen} generation Start time: {time.time() - start_time}")
         print(f'-- Generation {gen} --')
         # Select the next generation individuals
         offspring = toolbox.select(pop, len(pop))
@@ -193,23 +202,25 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     print(f'HJ Changed output Print\n')
     for idx_best, best_sub_route in enumerate(best_route):
         print(f"\n")
-        final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
+        # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
+        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = new_path_find(best_sub_route, instance, ind_list, costs)
         # Obtain sub-route cost
-        sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
+        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
         # Update total cost
-        total_cost = total_cost + sub_route_cost
-        best_sub_paths.append(final_route)
-        print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_cost}")
-        print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, final_route))) }")
 
-        fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(best_sub_route, instance, ind_list, costs, is_odod=True)
-        # Obtain sub-route cost
-        fixed_sub_route_cost = fixed_sub_route_time_cost + fixed_sub_route_transport_cost + len(best_route) * 10
-        # Update total cost
-        fixed_total_cost = fixed_total_cost + fixed_sub_route_cost
-        best_fixed_paths.append(fixed_final_route)
-        print(f"FIXED_Sub_Route_{idx_best}: {best_sub_route}, Cost: {fixed_sub_route_cost}")
-        print(f"FIXED_Sub_Path_{idx_best}: {' -> '.join(list(map(str, fixed_final_route)))}")
+        total_cost = total_cost + sub_route_costs
+        best_sub_paths.append(path)
+        print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
+        print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
+
+        # fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(best_sub_route, instance, ind_list, costs, is_odod=True)
+        # # Obtain sub-route cost
+        # fixed_sub_route_cost = fixed_sub_route_time_cost + fixed_sub_route_transport_cost + len(best_route) * 10
+        # # Update total cost
+        # fixed_total_cost = fixed_total_cost + fixed_sub_route_cost
+        # best_fixed_paths.append(fixed_final_route)
+        # print(f"FIXED_Sub_Route_{idx_best}: {best_sub_route}, Cost: {fixed_sub_route_cost}")
+        # print(f"FIXED_Sub_Path_{idx_best}: {' -> '.join(list(map(str, fixed_final_route)))}")
 
 
     if export_csv:

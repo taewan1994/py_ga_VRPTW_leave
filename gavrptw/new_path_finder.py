@@ -1,6 +1,8 @@
 from collections import defaultdict
-from itertools import permutations
+from itertools import permutations, combinations
 from copy import deepcopy
+import time
+
 def new_path_find(sub_route, instance, instance_list, costs):
     # 현재의 sub_route 로 받은 customer 들을 이용한 최단 경로루트 생성 및 cost 계산. 
     unit_cost, init_cost, wait_cost, delay_cost = costs # costs = [unit_cost, init_cost, wait_cost, delay_cost]
@@ -10,6 +12,7 @@ def new_path_find(sub_route, instance, instance_list, costs):
     dist_matrix = instance['distance_matrix']
     node_origins, node_destinations = set(), set()
     node_origins.add(0) # 0번에서 출발하는 코스 default 추가
+    node_destinations.add(-1)
     node_destinations_permut = list()
     node_distances = defaultdict(dict)
     total_service_time = 0
@@ -37,8 +40,14 @@ def new_path_find(sub_route, instance, instance_list, costs):
     # Greedy shortest whole path algorithm
     # [[[[[[[[[[[[[[[[[먼저 Origin 들에 대한 최단경로 생성]]]]]]]]]]]]]]]]]]]
     # now_node=0 # 초기 출발은 0 에서 시작
-    permutation_nodes = list(node_origins) + node_destinations_permut
-    filtered_fixed_paths = list(filter(lambda x: x[0] == 0 and x[-1] == -1 and x[0] not in node_destinations - node_origins and x[0] in node_origins, permutations(permutation_nodes, len(permutation_nodes))))
+    # node_destinations_permut = list(filter(lambda x: x!= -1, node_destinations_permut)) + [-1]
+    # permutation_nodes = list(node_origins) + node_destinations_permut
+    permutation_nodes = list(all_nodes)
+    permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
+    filtered_fixed_paths = node_permutation_constraint(permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict)
+    # filtered_fixed_paths = list(set(filter(lambda x: x[0] == 0 and x[1] in node_origins and x[-1] == -1 , permutations(permutation_nodes, len(permutation_nodes)))))
+    # node 간 거리를 통한 제약조건 ,
+
     each_path_costs = []
     for fixed_path in filtered_fixed_paths:
         each_path_costs.append(fixed_path_traveler(fixed_path, node_origin_dict, node_distances, costs, instance))
@@ -46,6 +55,8 @@ def new_path_find(sub_route, instance, instance_list, costs):
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = pumutation_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
     live_paths = list(filter(lambda x: x, each_path_costs))
+
+
     if live_paths:
         sorted_each_path_costs = sorted( live_paths , key=lambda x : x[1])  # Distance 기반 최소
         # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
@@ -56,7 +67,29 @@ def new_path_find(sub_route, instance, instance_list, costs):
 
     return final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost
 
+def node_permutation_constraint(permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict):
+    # node 간 거리를 통한 제약조건 ,
+    # 갔던곳은 다시가지말자 논의 OK
+    return_list = []
+    kidnap_break = True
+    for x in permuted_nodes:
+        kidnap_break = True
+        if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
+        if x[1] not in node_origins: continue # 마지막은 무조건 지하철
+        if x[-1] != -1 : continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
+        for idx, i in enumerate(x):
+            now_visited = x[:idx]
+            should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]
+            if list(filter(lambda x: x not in now_visited, should_visited_nodes)):
+                 kidnap_break = False # Remove kidnapping
+                 break
+        if kidnap_break == False:
+            continue
+        return_list.append(x) # destination 중 origin에 없는것은 중복을 허용해선 안된다.
 
+
+
+    return return_list
 
 
 
@@ -97,6 +130,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
         # 용량조건 and due_time 조건 and
         if instance['vehicle_capacity'] < on_bus_demand and elapsed_time > instance['depart_dest']['due_time']:
             return []
+        last_node = now_node
 
     # total_costs = total_wait_costs + total_detoured_costs # 기다림시간비용 + 우회시간비용
     travel_time_costs = total_wait_costs + total_detoured_costs # 사람 travel cost
