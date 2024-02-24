@@ -1,5 +1,6 @@
 from collections import defaultdict
-
+from itertools import permutations
+from copy import deepcopy
 def new_path_find(sub_route, instance, instance_list, costs):
     # 현재의 sub_route 로 받은 customer 들을 이용한 최단 경로루트 생성 및 cost 계산. 
     unit_cost, init_cost, wait_cost, delay_cost = costs # costs = [unit_cost, init_cost, wait_cost, delay_cost]
@@ -9,20 +10,23 @@ def new_path_find(sub_route, instance, instance_list, costs):
     dist_matrix = instance['distance_matrix']
     node_origins, node_destinations = set(), set()
     node_origins.add(0) # 0번에서 출발하는 코스 default 추가
-    # node_destinations.add(-1) # 무조건 마지막 종착지는 -1이어야하므로
+    node_destinations_permut = list()
     node_distances = defaultdict(dict)
+    total_service_time = 0
     # TODO FOR TEST
-    sub_route = [0,1,3,5,7]
+    # sub_route = [0,1,3,5,7]
     # TODO END
     for idx, instance_idx in enumerate(sub_route): # 먼저 sub_route 에 존재하는 customer에 대한 origin, destination 처리
         inst = instance_list[instance_idx] # "customer_10003={,,,}", "customer_20004" ,,, 들이 나올예정
         ori, dest = list(map(int, inst.split('_')[-1].split('000')))
         node_origins.add(ori)
         node_destinations.add(dest if dest!=99999 else -1)
-        sub_route_distance += instance[instance_list[instance_idx]]['service_time'] # 모든 서비스타임은 한번씩 미리 더해놔줘버림 (뒤에선 service time 고려하지 않음)
+        node_destinations_permut.append(dest if dest!=99999 else -1)
+        # sub_route_distance += instance[instance_list[instance_idx]]['service_time'] # 모든 서비스타임은 한번씩 미리 더해놔줘버림 (뒤에선 service time 고려하지 않음)
         node_origin_dict[ori].append(instance[inst])
         node_destination_dict[dest if dest!=99999 else -1].append(instance[inst])
-    
+        total_service_time += instance[inst]['service_time']
+        pass
     
     
     all_nodes = node_origins.union(node_destinations)
@@ -33,29 +37,73 @@ def new_path_find(sub_route, instance, instance_list, costs):
     # Greedy shortest whole path algorithm
     # [[[[[[[[[[[[[[[[[먼저 Origin 들에 대한 최단경로 생성]]]]]]]]]]]]]]]]]]]
     # now_node=0 # 초기 출발은 0 에서 시작
-    ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
-
-    # Calculate transport cost (운영비용)
-    sub_route_distance = ori_distance + dest_distance
-    sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
-
-    # Obtain sub-route cost (통행비용 -- 차량수에따른 추가비용까지 존재함)
-    # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
-    sub_route_time_cost = ori_time_cost + dest_time_cost
-
-    # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(sub_route) * 10
-    # Update total cost
-    # sub_route_cost = total_cost + sub_route_cost
-    if ori_path[-1] == dest_path[0]:
-        final_route = ori_path + dest_path[1:]
+    permutation_nodes = list(node_origins) + node_destinations_permut
+    filtered_fixed_paths = list(filter(lambda x: x[0] == 0 and x[-1] == -1 and x[0] not in node_destinations - node_origins and x[0] in node_origins, permutations(permutation_nodes, len(permutation_nodes))))
+    each_path_costs = []
+    for fixed_path in filtered_fixed_paths:
+        each_path_costs.append(fixed_path_traveler(fixed_path, node_origin_dict, node_distances, costs, instance))
+    # each_path_costs = [path, total_distance, travel_time_costs, operating_costs, total_costs]
+    # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = pumutation_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
+    # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
+    live_paths = list(filter(lambda x: x, each_path_costs))
+    if live_paths:
+        sorted_each_path_costs = sorted( live_paths , key=lambda x : x[1])  # Distance 기반 최소
+        # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
+        return sorted_each_path_costs[0] # [path, total_distance, travel_time_costs, operating_costs, total_costs]
     else:
-        final_route = ori_path + dest_path
+        return False
+
+
     return final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost
 
 
 
 
 
+
+def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance):
+    # 주어진 filtered_fixed_paths 를 그대로 따라가면서 cost, elapsed_time, distances 게산
+    unit_cost, init_cost, wait_cost, delay_cost = costs
+    elapsed_time, arrival_time = 0, 0
+    on_bus_demand = 0
+    total_distance = 0
+    last_node = 0
+    total_costs, operating_costs = 0,0
+    node_destination_dict = defaultdict(list)
+    total_wait_costs, total_detoured_costs = 0,0 # 늦게 service받아서 발생한 cost들, 우회해서 발생한 costs들
+
+    for path_idx, now_node in enumerate(path[1:]):
+        total_distance += node_distances[last_node][now_node]
+        arrival_time = elapsed_time + node_distances[last_node][now_node]
+
+        if now_node in node_destination_dict: # 해당 정류장에서 내리겠다는 사람이 있어야 내림
+            for now_node_customers in node_destination_dict[now_node]: # 내리기 시작
+                on_bus_demand -= now_node_customers['demand']
+                # 내가 direct로 가는것보다 돌아감으로 인해 발생하는 costs
+                arrival_time - now_node_customers['direct_dest_arrival_time']
+                total_detoured_costs += delay_cost * max(arrival_time - now_node_customers['direct_dest_arrival_time'], 0)
+
+        if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
+            for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
+                # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
+                total_wait_costs += wait_cost * max(elapsed_time - now_node_customers['ready_time'], 0)
+
+                on_bus_demand += now_node_customers['demand']
+                elapsed_time += now_node_customers['service_time']
+                temp_customer = deepcopy(now_node_customers)
+                temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
+                node_destination_dict[now_node_customers['destination']].append(temp_customer)
+
+        # 용량조건 and due_time 조건 and
+        if instance['vehicle_capacity'] < on_bus_demand and elapsed_time > instance['depart_dest']['due_time']:
+            return []
+
+    # total_costs = total_wait_costs + total_detoured_costs # 기다림시간비용 + 우회시간비용
+    travel_time_costs = total_wait_costs + total_detoured_costs # 사람 travel cost
+    operating_costs = init_cost + unit_cost * total_distance # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    total_costs = travel_time_costs + operating_costs # 찐막 cost
+
+    return [path, total_distance, travel_time_costs, operating_costs, total_costs]
 
 
 
@@ -93,7 +141,7 @@ def greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_dista
         total_distance += distance
         arrival_time = elapsed_time + distance
         # next node 도착 완료! , 하차 시작
-        on_bus_demand -= node_destination_dict[node_now]['demand'] if node_now != 0 else 0 # 0에서는 내리는 사람도 없음 
+        on_bus_demand -= node_destination_dict[node_now]['demand'] if node_now in node_destination_dict else 0 # 0에서는 내리는 사람도 없음
 
 
         # 만약 1번 node에 도착한 customer가 2개 이상일 경우의 처리를 위한 아래코드임 (동일 origin에 도착한 customer가 2개이상이 아닐경우엔 고민하지 않아도됨)
@@ -104,7 +152,8 @@ def greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_dista
             sub_route_time_cost += time_cost
             # Update elapsed time
             elapsed_time = arrival_time + next_instance['service_time']
-            
+
+            on_bus_demand += next_instance['demand']
             next_node_candidates.add(next_instance['destination'])
 
 

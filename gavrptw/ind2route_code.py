@@ -108,7 +108,7 @@ def check_add_subroute(sub_route, instance, customer, instance_list, costs): # [
     
     
     new_path = new_path_finder.new_path_find(sub_route + [customer], instance, instance_list, costs)
-    if new_path : 
+    if new_path : # [path, total_distance, travel_time_costs, operating_costs, total_costs]
         return True 
     else: 
         return False
