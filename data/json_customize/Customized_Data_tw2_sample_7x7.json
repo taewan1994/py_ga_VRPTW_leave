@@ -314,7 +314,7 @@
         },
         "demand": 0,
         "destination": 99999,
-        "due_time": 300.0,
+        "due_time": 100.0,
         "ready_time": 0.0,
         "service_time": 0.0
     },

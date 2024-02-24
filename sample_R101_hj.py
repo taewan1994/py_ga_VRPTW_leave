@@ -32,7 +32,7 @@ def main():
     pop_size = 100
     cx_pb = 0.85
     mut_pb = 0.01
-    n_gen = 1
+    n_gen = 50
 
     export_csv = False # csv로 저장하고싶으면 여기에 True 입력하기
     if 'fixed' in instance_name.lower():

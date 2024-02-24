@@ -201,6 +201,23 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         print(f'  Avg {mean}')
         print(f'  Std {std}')
         # Write data to holders for exporting results to CSV file
+
+        # HJ: Generation마다 best에 대한 출력을 해보자 start
+        best_ind = tools.selBest(pop, 1)[0]
+        total_cost = 0
+        fixed_total_cost = 0
+        best_sub_paths = []
+        best_route = ind2route(best_ind, instance, ind_list, costs)
+        for idx_best, best_sub_route in enumerate(best_route):
+            temp = new_path_find(best_sub_route, instance, ind_list, costs)
+            if temp:
+                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
+                total_cost = total_cost + sub_route_costs
+                best_sub_paths.append(path)
+                print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
+                print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
+        print(f"Total_Cost: {total_cost}, if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함.. ")
+
         if export_csv:
             csv_row = {
                 'generation': gen,
