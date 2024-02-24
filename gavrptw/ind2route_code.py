@@ -8,7 +8,8 @@ from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 import heapq
 from collections import defaultdict
-
+from . import ind2route_old
+from . import new_path_finder
 """
 ---240221 진행 내용---
 00000
@@ -92,60 +93,36 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
 
     return fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost
 
-def check_add_subroute(sub_route, instance, customer, instance_list): # [10003, 20004],instance, 30005
-    # 현재의 subroute에 customer를 추가할 수 있는지 check코드
-    vehicle_capacity = 100 # instance['vehicle_capacity']
+def check_add_subroute(sub_route, instance, customer, instance_list, costs): # [10003, 20004],instance, 30005
+    # 현재의 subroute에 customer를 추가할 수 있는지 check코드 --> 현재의 customers 들로 99999 까지 최단경로로 한붓그리기가 가능해야함. 
+    # 1. 가장 먼저 갈 수 있는 최초 방문 node 찾기 
+    # 1.2. 이후 제약조건 만족하며 방문가능한 node 찾기
+    # 1.2.1 이 때, 제약조건을 만족하지 못할 경우 return False // 끝까지 쭉 찾아나가며 성공한다면?-> return True 및 이 때의 경로 return
+    # 제약조건 1. 현재 만들어진 경로를 다 통과했을 때 99999 의 due time 을 넘지 않아야한다. 
+    # 제약조건 2. node들을 순회하는 동안 veh_cap 을 넘어서면 안된다. 
+
+    vehicle_capacity = instance['vehicle_capacity']
     depart_due_time = instance['depart_dest']['due_time'] # destination의 due_time까진 도착해야한다
     vehicle_load ,elapsed_time ,arrival_time, last_customer_id = 0,0,0,0
     dist_matrix = instance['distance_matrix']
-
-    # sub_route, customer = [0,1], 3 # For test --> 나중에 이 줄 지워야함
-
-    # sub_route에 대한 용향(vihicle_load), 경과시간(elapsed_time), 도착시간(arrival_time)
-    for sub_route_cust in sub_route:
-        instance_customer_name = instance_list[sub_route_cust]
-        instance_customer_1 = instance[instance_customer_name]
-        demand = instance_customer_1['demand']
-        origin_idx, destination_idx = instance_customer_1['origin'], instance_customer_1['destination'] if instance_customer_1['destination'] != 99999 else -1 # 0: origin, -1: 종착지
-        updated_vehicle_load = vehicle_load + demand
-        depart_ind_time = instance_customer_1['due_time'] # customer의 due_time, due_time: 해당 시간을 넘겨서 출발할 수 없다
-        service_time = instance_customer_1['service_time']
-        return_time = dist_matrix[destination_idx][-1] # destination부터 종점까지 걸리는 time
-        updated_elapsed_time = elapsed_time + dist_matrix[last_customer_id][origin_idx] + dist_matrix[origin_idx][destination_idx] + service_time + return_time
-        # destination_idx] + service_time + return_time
-        updated_arrival_time_origin = arrival_time + dist_matrix[last_customer_id][origin_idx]
-        updated_arrival_time_dest = updated_arrival_time_origin + dist_matrix[origin_idx][destination_idx] + service_time
-        # destination_idx] + service_time
-        elapsed_time = updated_elapsed_time - return_time
-        arrival_time = updated_arrival_time_dest
-        vehicle_load = updated_vehicle_load
-        last_customer_id = destination_idx
-
-        assert (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time) and (updated_arrival_time_origin <= depart_ind_time), "있을 수 없는 상황입니다. 있어선 안되는 상황입니다."
-
-    now_customer_idx = instance_list[customer]
-    instance_now = instance[now_customer_idx]
-    origin_idx, destination_idx = instance_now['origin'], instance_now['destination'] if instance_now['destination'] != 99999 else -1  # 0: origin, -1: 종착지
-    updated_vehicle_load = vehicle_load + instance_now['demand']
-    depart_ind_time = instance_now['due_time']  # customer의 due_time, due_time: 해당 시간을 넘겨서 출발할 수 없다
-    service_time = instance_now['service_time']
-    return_time = dist_matrix[destination_idx][-1]  # destination부터 종점까지 걸리는 time
-
-    updated_elapsed_time = elapsed_time + dist_matrix[last_customer_id][origin_idx] + dist_matrix[origin_idx][destination_idx] + service_time + return_time
-    updated_arrival_time_origin = arrival_time + dist_matrix[last_customer_id][origin_idx]
-    updated_arrival_time_dest = updated_arrival_time_origin + dist_matrix[origin_idx][destination_idx] + service_time
-    # destination_idx] + service_time
-    elapsed_time = updated_elapsed_time - return_time
-    arrival_time = updated_arrival_time_dest
-    vehicle_load = updated_vehicle_load
-    last_customer_id = destination_idx
-
-    if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time) and (updated_arrival_time_origin <= depart_ind_time):
-        # 현재 sub_route에 customer를 추가할 수 있는경우
-        return True
-    else: # 추가할 수 없는 경우
+    
+    
+    new_path = new_path_finder.new_path_find(sub_route + [customer], instance, instance_list, costs)
+    if new_path : 
+        return True 
+    else: 
         return False
-def ind2route(individual, instance, instance_list=[]):
+    
+
+
+
+    
+    
+    
+    
+    
+    
+def ind2route(individual, instance, instance_list, costs):
     route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
     # Initialize a sub-route
     sub_route, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], 0, 0, 0, 0
@@ -154,7 +131,8 @@ def ind2route(individual, instance, instance_list=[]):
     # For test
     # individual = [0,1,2,3]
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
-        if check_add_subroute(sub_route, instance, individual[idx], instance_list):
+        # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
+        if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs):
             sub_route.append(individual[idx])
         else:
             route.append(sub_route)

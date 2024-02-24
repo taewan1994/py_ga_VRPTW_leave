@@ -33,7 +33,7 @@ def print_route(route, merge=False):
 def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0)'''
     total_cost, total_distance = 0, 0
-    route = ind2route(individual, instance, instance_list= instance_list)
+    route = ind2route(individual, instance, instance_list, costs)
     max_vehicle = instance['max_vehicle_number']
     for sub_route in route: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
         # 추가(차량 수 제약)
