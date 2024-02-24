@@ -13,6 +13,9 @@ from .ind2route_code import ind2route, get_fixed_route_result
 from .sub_route_minimum_cost import sub_route_to_minimum_cost_path
 from .new_path_finder import new_path_find
 import time
+from tqdm import tqdm
+import multiprocessing
+from itertools import chain
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
     route_str = 'O'
@@ -131,8 +134,24 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     # Results holders for exporting results to CSV file
     csv_data = []
     print('Start of evolution')
-    # Evaluate the entire population
-    fitnesses = list(map(toolbox.evaluate, pop))
+
+    # fitnesses = list(map(toolbox.evaluate, pop))
+    fitnesses = list()
+    for pop_i in tqdm(pop, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
+        fitnesses.append(toolbox.evaluate(pop_i))
+    # # HJ: For multiprocessing
+    # n_cpu = os.cpu_count() // 2
+    # pool = multiprocessing.Pool(n_cpu)
+    # # Evaluate the entire population
+    # slicing_length = len(pop)//n_cpu
+    # results = pool.starmap(
+    #     toolbox.evaluate, [ [pop [slicing_length * i_cpu : slicing_length * (i_cpu+1)], instance, unit_cost, init_cost, wait_cost, delay_cost, ind_list, costs] for i_cpu in range(n_cpu) ]
+    # )
+    # pool.close()
+    # pool.join()
+    # fitnesses = list(chain.from_iterable(results))
+    # # HJ: For multiprocessing
+
     for ind, fit in zip(pop, fitnesses):
         ind.fitness.values = fit
     print(f'  Evaluated {len(pop)} individuals')
@@ -160,7 +179,12 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 del mutant.fitness.values
         # Evaluate the individuals with an invalid fitness
         invalid_ind = [ind for ind in offspring if not ind.fitness.valid]
-        fitnesses = map(toolbox.evaluate, invalid_ind)
+        # fitnesses = map(toolbox.evaluate, invalid_ind)
+
+        fitnesses = list()
+        for pop_i in tqdm(invalid_ind, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
+            fitnesses.append(toolbox.evaluate(pop_i))
+
         for ind, fit in zip(invalid_ind, fitnesses):
             ind.fitness.values = fit
         print(f'  Evaluated {len(invalid_ind)} individuals')
@@ -196,7 +220,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
 
     total_cost = 0
     fixed_total_cost=0
-    best_route = ind2route(best_ind, instance, ind_list)
+    best_route = ind2route(best_ind, instance, ind_list, costs)
     best_sub_paths = []
     best_fixed_paths=[]
     print(f'HJ Changed output Print\n')
