@@ -197,12 +197,12 @@ def text2json_new(customize=False, json_name=''):
                         customer_count.add(origin)
 
 
-    #customers = ['depart_origin'] +  [f'customer_{x}' for x in range(2, len(customer_count)+2)] + ['depart_dest'] # customer 1 부터 시작하는 이유: 0은 origin이니까
+    customers = ['depart_origin'] +  [f'customer_{x}' for x in range(2, len(customer_count)+2)] + ['depart_dest'] # customer 1 부터 시작하는 이유: 0은 origin이니까
     # customer 1 있고 없고에 따라 코드 달라짐
-    customers = ['depart_origin'] + [f'customer_{x}' for x in range(1, len(customer_count) + 1)] + ['depart_dest']  # customer 1 부터 시작하는 이유: 0은 origin이니까
-    #json_data['distance_matrix'] = [[calculate_distance(json_data_for_distance[customer2], json_data_for_distance[customer3]) for customer2 in customers] for customer3 in customers]
-    json_data['distance_matrix'] = [[calculate_distance(json_data_for_distance[customer1], json_data_for_distance[customer2]) for customer1 in customers] for customer2 in customers]
-    # json_data['demand_matrix'] = None# 처리해야함 [[calculate_distance(json_data[customer1], json_data[customer2]) for customer1 in customers] for customer2 in customers]
+    #customers = ['depart_origin'] + [f'customer_{x}' for x in range(1, len(customer_count) + 1)] + ['depart_dest']  # customer 1 부터 시작하는 이유: 0은 origin이니까
+    json_data['distance_matrix'] = [[calculate_distance(json_data_for_distance[customer2], json_data_for_distance[customer3]) for customer2 in customers] for customer3 in customers]
+    #json_data['distance_matrix'] = [[calculate_distance(json_data_for_distance[customer1], json_data_for_distance[customer2]) for customer1 in customers] for customer2 in customers]
+    json_data['demand_matrix'] = None# 처리해야함 [[calculate_distance(json_data[customer1], json_data[customer2]) for customer1 in customers] for customer2 in customers]
     json_file_name = f"{json_data['instance_name']}.json"
     json_file = os.path.join(json_data_dir, json_file_name)
     print(f'Write to file: {json_file}')
