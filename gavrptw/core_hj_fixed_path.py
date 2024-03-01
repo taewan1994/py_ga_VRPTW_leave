@@ -59,7 +59,7 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
             travel_time_costs += route_travel_time_costs
             operating_costs += route_operating_costs
             total_costs += route_costs
-            print(f"Sub_Route_: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
+            print(f"\nSub_Route_: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
             print(f"Sub_Path_: {' -> '.join(list(map(str, path)))}")
             print(f"Total_Cost: {total_costs}, if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함.. ")
 
@@ -69,46 +69,10 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
         # 일단 아직은 좀더 처리 필요한 코드 상태
 
 
-
-    # total_cost, arrival_time, elapsed_time = 0, 0, 0
-    # dist_matrix = instance['distance_matrix']
-    # fixed_final_route, fixed_route_distance, fixed_route_time_cost, fixed_route_transport_cost = [0, ], 0, 0, 0
-    # time_costs = []
-    # last_customer_id = 0
-    # total_demand, updated_vehicle_load, 재차인원list = 0, 0, []
-    # for node_idx in instance['fixed_route']: # Fixed Bus 시작
-    #     재차인원list.append(updated_vehicle_load)
-    #     역간거리 = dist_matrix[last_customer_id][node_idx]
-    #     fixed_route_distance += 역간거리
-    #     updated_arrival_time = arrival_time + 역간거리
-    #     fixed_final_route.append(node_idx)
-    #     # 하차 , 하차시 내리는 시간 (service time)은 고려하지 않음 (승차에서 같이 더해준셈 침)
-    #     if node_idx in node_off_dic:
-    #         updated_vehicle_load -= node_off_dic[node_idx]
-    #     # 승차
-    #     elapsed_time = updated_arrival_time
-    #     for idx_origin, instance_same_origin in enumerate(node_origin_dict[node_idx]):
-    #         origin_idx, destination_idx = instance_same_origin['origin'], instance_same_origin['destination'] if instance_same_origin['destination'] != 99999 else -1  # 0: origin, -1: 종착지
-    #         node_off_dic[destination_idx] += instance_same_origin['demand']
-    #         demand, service_time = instance_same_origin['demand'], instance_same_origin['service_time']
-    #         total_demand += demand
-    #         updated_vehicle_load += demand
-    #         elapsed_time += service_time # elapsed_time에는 service_time이 다 더해짐
-    #         # return_time = dist_matrix[destination_idx][-1]
-    #
-    #         time_costs.append(wait_cost * max(instance_same_origin['ready_time'] - elapsed_time, 0) + delay_cost * max(elapsed_time - instance_same_origin['due_time'], 0))
-    #
-    #     arrival_time = elapsed_time
-    #     last_customer_id = node_idx
-
-
-    print(f"FIXED_Route and Distance: {fixed_final_route}, Distances: {fixed_route_distance:.3f}")
-    print(f"FIXED_Path_: {' -> '.join(list(map(str, fixed_final_route)))}")
-    fixed_transport_cost = init_cost + unit_cost * fixed_route_distance
-    total_cost = sum(time_costs) + fixed_transport_cost
-    평균재차인원 =  sum(재차인원list) / (len(재차인원list)-1)
-    print(f"FIXED_평균재차인원: {평균재차인원:.3f} 명/정거장")
-    print(f"FIXED_Transport_Cost: {fixed_transport_cost:.3f}")
-    print(f"FIXED_Total_Cost: {total_cost:.3f}")
+    # total_cost = sum(time_costs) + fixed_transport_cost
+    # 평균재차인원 =  sum(재차인원list) / (len(재차인원list)-1)
+    # print(f"FIXED_평균재차인원: {평균재차인원:.3f} 명/정거장")
+    # print(f"FIXED_Transport_Cost: {fixed_transport_cost:.3f}")
+    # print(f"FIXED_Total_Cost: {total_cost:.3f}")
 
 

@@ -168,8 +168,10 @@ def text2json_new(customize=False, json_name=''):
                     values = line.strip().split()
                     json_data['max_vehicle_number'] = int(values[0])
                     json_data['vehicle_capacity'] = float(values[1])
-                elif line_count == 6 and 'fixed' in json_name:
-                    json_data['fixed_route'] = list(map(int, line.strip().split('-')))
+                elif line_count == 6 :
+                    try:
+                        json_data['fixed_route'] = list(map(int, line.strip().split('-')))
+                    except: pass
 
             else:
                 values = line.strip().split()
