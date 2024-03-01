@@ -219,7 +219,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
         print(f"Total_Cost: {total_cost}, if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함.. ")
 
-        if len(generation_break_checker)>10 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
+        if len(generation_break_checker)>20 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
             # 적어도 10번은 무조건 진행할 수 있도록  && 마지막 3번의 평균의 95% cost보다, 현재의 cost가 크다면 (generation이 잘 진행되고있지 못하다고 판단된다면) : break
             break
         generation_break_checker.append(total_cost)
