@@ -3,7 +3,7 @@ import os
 import io
 import random
 from csv import DictWriter
-from deap import base, creator, tools
+# from deap import base, creator, tools
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 import heapq

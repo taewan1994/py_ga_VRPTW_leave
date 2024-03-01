@@ -6,7 +6,7 @@ import os
 import io
 import random
 from csv import DictWriter
-from deap import base, creator, tools
+
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 from .ind2route_code import ind2route, get_fixed_route_result
@@ -105,6 +105,7 @@ def mut_inverse_indexes(individual):
 
 def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
     '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
+    from deap import base, creator, tools
     if customize_data: json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
     else: json_data_dir = os.path.join(BASE_DIR, 'data', 'json')
 
