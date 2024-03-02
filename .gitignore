@@ -111,3 +111,6 @@ Thumbs.db
 *.json
 *.txt
 /data/json/
+/data/json/*
+/data/text/
+/data/text/*
