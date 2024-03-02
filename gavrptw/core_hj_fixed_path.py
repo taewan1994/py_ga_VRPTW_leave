@@ -57,10 +57,11 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
             path, route_distance, route_travel_time_costs, route_operating_costs, route_costs = traveler_output
             total_distances += route_distance
             travel_time_costs += route_travel_time_costs
-            operating_costs += route_operating_costs
-            total_costs += route_costs
+            operating_costs = route_operating_costs
+            total_costs = travel_time_costs + operating_costs
             print(f"\nSub_Route_: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
             print(f"Sub_Path_: {' -> '.join(list(map(str, path)))}")
+            print(f"Total_Distance: {total_distances}")
             print(f"Total_Cost: {total_costs}, if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함.. ")
 
         else:
