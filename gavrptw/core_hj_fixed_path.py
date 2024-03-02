@@ -52,21 +52,26 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
     if instance['fixed_route'][-1] != -1 : instance['fixed_route'].append(-1)
     for idxx, fixed_node in enumerate(raw_fixed_path):
         temp_fixed_path.append(fixed_node)
-        traveler_output = fixed_path_traveler(temp_fixed_path, node_origin_dict, node_distances, costs, instance)
+        traveler_input = temp_fixed_path[:] if temp_fixed_path[-1]==-1 else temp_fixed_path + [-1]
+        traveler_output = fixed_path_traveler(traveler_input, node_origin_dict, node_distances, costs, instance)
         if traveler_output :
-            path, route_distance, route_travel_time_costs, route_operating_costs, route_costs = traveler_output
+            path, route_distance, route_travel_time_costs, route_operating_costs, route_costs, total_wait_costs, total_detoured_costs = traveler_output
             total_distances += route_distance
             travel_time_costs += route_travel_time_costs
             operating_costs = route_operating_costs
             total_costs = travel_time_costs + operating_costs
-            print(f"\nSub_Route_: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
+            # print(f"\nNode: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
+            print(f"Sub_Route_: {traveler_input} 까지 진행 , Cost: {route_costs:.3f}")
             print(f"Sub_Path_: {' -> '.join(list(map(str, path)))}")
-            print(f"Total_Distance: {total_distances}")
-            print(f"Total_Cost: {total_costs}, if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함.. ")
+            print(f"Wait_Cost: {total_wait_costs:.3f}")
+            print(f"Detoured_Cost: {total_detoured_costs:.3f}")
+            print(f"Total_Distance: {total_distances:.3f}")
+            print(f"Total_Cost: {total_costs:.3f}\n")
 
         else:
             fixed_path_list.append(temp_fixed_path)
             temp_fixed_path = [fixed_node, ]
+            print(f"new fixed_path_list: {fixed_path_list}\n, temp_fixed_path: {temp_fixed_path}")
         # 일단 아직은 좀더 처리 필요한 코드 상태
 
 

@@ -65,8 +65,6 @@ def new_path_find(sub_route, instance, instance_list, costs):
         return False
 
 
-    return final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost
-
 def node_permutation_constraint(permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict):
     # node 간 거리를 통한 제약조건 ,
     # 갔던곳은 다시가지말자 논의 OK
@@ -142,7 +140,8 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
     operating_costs = init_cost + unit_cost * total_distance # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     total_costs = travel_time_costs + operating_costs # 찐막 cost
 
-    return [path, total_distance, travel_time_costs, operating_costs, total_costs]
+
+    return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs]
 
 
 

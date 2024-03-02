@@ -212,12 +212,16 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         for idx_best, best_sub_route in enumerate(best_route):
             temp = new_path_find(best_sub_route, instance, ind_list, costs)
             if temp:
-                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
+                # path, route_distance, route_travel_time_costs, route_operating_costs, route_costs, total_wait_costs, total_detoured_costs
+                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
                 total_cost = total_cost + sub_route_costs
                 best_sub_paths.append(path)
                 print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
+                print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
+                print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
                 print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
-        print(f"Total_Cost: {total_cost}, if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함.. ")
+                print(f"Sub_Route_Distance: {sub_route_distance}")
+        print(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
         if len(generation_break_checker)>20 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
             # 적어도 10번은 무조건 진행할 수 있도록  && 마지막 3번의 평균의 95% cost보다, 현재의 cost가 크다면 (generation이 잘 진행되고있지 못하다고 판단된다면) : break
@@ -249,7 +253,8 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     for idx_best, best_sub_route in enumerate(best_route):
         print(f"\n")
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
-        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = new_path_find(best_sub_route, instance, ind_list, costs)
+        temp = new_path_find(best_sub_route, instance, ind_list, costs)
+        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
         # Update total cost
@@ -258,6 +263,10 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         best_sub_paths.append(path)
         print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
         print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
+        print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
+        print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
+        print(f"Sub_Route_Distance: {sub_route_distance}")
+        print(f"Sub_Route_Total_Cost: {sub_route_costs}")
 
         # fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(best_sub_route, instance, ind_list, costs, is_odod=True)
         # # Obtain sub-route cost
