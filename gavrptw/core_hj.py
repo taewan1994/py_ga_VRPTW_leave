@@ -128,6 +128,8 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     # Evaluate the entire population
     # HJ: For multiprocessing
     n_cpu = os.cpu_count() // 2
+    while len(pop) % n_cpu != 0:
+        n_cpu -=1
 
     with multiprocessing.Pool(n_cpu) as pool:
         slicing_length = len(pop)//n_cpu
