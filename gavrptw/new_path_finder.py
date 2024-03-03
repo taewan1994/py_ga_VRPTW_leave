@@ -128,7 +128,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
                 temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1 + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
-                node_destination_dict[now_node_customers['destination']].append(temp_customer)
+                node_destination_dict[now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1].append(temp_customer)
 
         # 용량조건 and due_time 조건 and
         if instance['vehicle_capacity'] < on_bus_demand and elapsed_time > instance['depart_dest']['due_time']:
