@@ -16,8 +16,6 @@ import time
 from tqdm import tqdm
 import multiprocessing
 from itertools import chain
-# import parmap
-from tqdm.contrib.concurrent import process_map
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
     route_str = 'O'
@@ -136,8 +134,6 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         sliced_pop = [pop[slicing_length * i_cpu: slicing_length * (i_cpu + 1)] for i_cpu in range(n_cpu)]
         results = pool.map(toolbox.evaluate, sliced_pop)
         fitnesses = list(chain.from_iterable(results))
-    # results = process_map(toolbox.evaluate, sliced_pop, max_workers=n_cpu)
-    # pool.close(); pool.join()
     # HJ: For multiprocessing
 
 
