@@ -16,6 +16,8 @@ import time
 from tqdm import tqdm
 import multiprocessing
 from itertools import chain
+# import parmap
+from tqdm.contrib.concurrent import process_map
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
     route_str = 'O'
@@ -33,9 +35,16 @@ def print_route(route, merge=False):
     if merge:
         print(route_str)
 
+def multi_eval_vrptw(individual_list, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
+    output=[]
+    for i in tqdm(individual_list, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
+        output.append(eval_vrptw(i, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs))
+    return output
 
+    # return [eval_vrptw(i, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs) for i in individual_list]
 def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0)'''
+    if isinstance(individual[0], list): return multi_eval_vrptw(individual, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs)
     total_cost, total_distance = 0, 0
     routes = ind2route(individual, instance, instance_list, costs)
     max_vehicle = instance['max_vehicle_number']
@@ -43,32 +52,8 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
 
         temp = new_path_find(sub_route, instance, instance_list, costs)
         if temp:
-            path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
-        # 추가(차량 수 제약)
-        #if len(route) > max_vehicle: return(0.1e-50,)
-        # sub_route_time_cost = 0
-        # sub_route_distance = 0
-        # elapsed_time = 0
-        # last_customer_id = 0  # 숫자 0인지 origin 인지 (origin 으로 해야할듯)
-
-        #
-        # # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path([1,2,3,4], instance, instance_list=instance_list)
-        # dynamic_final_route, dynamic_sub_route_distance, dynamic_sub_route_time_cost, dynamic_sub_route_transport_cost = sub_route_to_minimum_cost_path(sub_route, instance, instance_list=instance_list, costs=costs)
-        #
-        # # Final route 에 ODODOD의 케이스와의 비교처리 부분이 여기 들어가면 됨
-        # fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod=True)
-        #
-        # if dynamic_sub_route_time_cost <= fixed_sub_route_time_cost: # Dynamic 채택
-        #     sub_route_time_cost = dynamic_sub_route_time_cost
-        #     sub_route_distance = dynamic_sub_route_distance
-        # else: # Fixed 채택
-        #     sub_route_time_cost = fixed_sub_route_time_cost
-        #     sub_route_distance = fixed_sub_route_distance
-
-        # sub_route_transport_cost = init_cost + unit_cost * sub_route_distance # 운영비용
-        # Obtain sub-route cost
-        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost (차량 수에 따른 추가 비용)
-        # sub_route_cost = sub_route_time_cost + sub_route_transport_cost
+            # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
+            path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs = temp
 
         # Update total cost
         total_cost = total_cost + sub_route_costs
@@ -137,21 +122,25 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     print('Start of evolution')
 
     # fitnesses = list(map(toolbox.evaluate, pop))
-    fitnesses = list()
-    for pop_i in tqdm(pop, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
-        fitnesses.append(toolbox.evaluate(pop_i))
-    # # HJ: For multiprocessing
-    # n_cpu = os.cpu_count() // 2
-    # pool = multiprocessing.Pool(n_cpu)
-    # # Evaluate the entire population
-    # slicing_length = len(pop)//n_cpu
-    # results = pool.starmap(
-    #     toolbox.evaluate, [ [pop [slicing_length * i_cpu : slicing_length * (i_cpu+1)], instance, unit_cost, init_cost, wait_cost, delay_cost, ind_list, costs] for i_cpu in range(n_cpu) ]
-    # )
-    # pool.close()
-    # pool.join()
-    # fitnesses = list(chain.from_iterable(results))
-    # # HJ: For multiprocessing
+    # fitnesses = list()
+    # for pop_i in tqdm(pop, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
+    #     fitnesses.append(toolbox.evaluate(pop_i)) # pop_i: [15, 3, 20, 19, 12, 17, 21, 0, 6, 8, 24, 4, 2, 13, 22, 7, 26, 25, 1, 14, 10, 23, 9, 18, 16, 27, 5, 11]
+
+
+    # Evaluate the entire population
+    # HJ: For multiprocessing
+    n_cpu = os.cpu_count() // 2
+
+    with multiprocessing.Pool(n_cpu) as pool:
+        slicing_length = len(pop)//n_cpu
+        sliced_pop = [pop[slicing_length * i_cpu: slicing_length * (i_cpu + 1)] for i_cpu in range(n_cpu)]
+        results = pool.map(toolbox.evaluate, sliced_pop)
+        fitnesses = list(chain.from_iterable(results))
+    # results = process_map(toolbox.evaluate, sliced_pop, max_workers=n_cpu)
+    # pool.close(); pool.join()
+    # HJ: For multiprocessing
+
+
     generation_break_checker = []
     for ind, fit in zip(pop, fitnesses):
         ind.fitness.values = fit
@@ -181,10 +170,14 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         # Evaluate the individuals with an invalid fitness
         invalid_ind = [ind for ind in offspring if not ind.fitness.valid]
         # fitnesses = map(toolbox.evaluate, invalid_ind)
-
-        fitnesses = list()
-        for pop_i in tqdm(invalid_ind, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
-            fitnesses.append(toolbox.evaluate(pop_i))
+        # fitnesses = list()
+        # for pop_i in tqdm(invalid_ind, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
+        #     fitnesses.append(toolbox.evaluate(pop_i))
+        with multiprocessing.Pool(n_cpu) as pool:
+            slicing_length = len(pop) // n_cpu
+            sliced_pop = [pop[slicing_length * i_cpu: slicing_length * (i_cpu + 1)] for i_cpu in range(n_cpu)]
+            results = pool.map(toolbox.evaluate, sliced_pop)
+            fitnesses = list(chain.from_iterable(results))
 
         for ind, fit in zip(invalid_ind, fitnesses):
             ind.fitness.values = fit
@@ -242,7 +235,6 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     print(f'Best individual: {best_ind}')
     print(f'Fitness: {best_ind.fitness.values[0]}')
     print(f'Total cost: {1 / best_ind.fitness.values[0]}')
-    # print_route(ind2route(best_ind, instance, instance_list=ind_list))
 
     total_cost = 0
     fixed_total_cost=0
@@ -268,15 +260,6 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         print(f"Sub_Route_Distance: {sub_route_distance}")
         print(f"Sub_Route_Total_Cost: {sub_route_costs}")
 
-        # fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost = get_fixed_route_result(best_sub_route, instance, ind_list, costs, is_odod=True)
-        # # Obtain sub-route cost
-        # fixed_sub_route_cost = fixed_sub_route_time_cost + fixed_sub_route_transport_cost + len(best_route) * 10
-        # # Update total cost
-        # fixed_total_cost = fixed_total_cost + fixed_sub_route_cost
-        # best_fixed_paths.append(fixed_final_route)
-        # print(f"FIXED_Sub_Route_{idx_best}: {best_sub_route}, Cost: {fixed_sub_route_cost}")
-        # print(f"FIXED_Sub_Path_{idx_best}: {' -> '.join(list(map(str, fixed_final_route)))}")
-
 
     if export_csv:
         csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
@@ -298,108 +281,3 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 for csv_row in csv_data:
                     writer.writerow(csv_row)
 
-
-
-def ind2route_original_changed_version(individual, instance, instance_list=[]):
-    '''gavrptw.core.ind2route(individual, instance)'''
-    route = []
-    vehicle_capacity = instance['vehicle_capacity']
-    depart_due_time = instance['depart_dest']['due_time']
-    # Initialize a sub-route
-    sub_route, vehicle_load, arrival_time,  elapsed_time, last_customer_id  = [], 0,0,0,0
-    reversed_individuals = list(reversed(individual))
-    dist_matrix = instance['distance_matrix']
-    idx = 0
-    while idx < len(reversed_individuals) - 1:
-        customer_id_1 = individual[idx]
-        instance_index_1 = instance_list[customer_id_1]
-        instance_customer_1 = instance[instance_index_1]
-        demand = instance_customer_1['demand']
-        updated_vehicle_load = vehicle_load + demand
-        depart_ind_time = instance_customer_1['due_time']
-        service_time = instance_customer_1['service_time']
-        return_time = dist_matrix[instance_customer_1['destination']][-1]
-        updated_elapsed_time = elapsed_time + dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']] + service_time + return_time
-        updated_arrival_time = arrival_time + dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']] + service_time
-        # 이 위에까지 수행함으로써 1->3 짜리 demand가 있는 customer를 태울지 결정함
-        if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time) and (updated_arrival_time <= depart_ind_time): # 1->3 짜리 demand의 customer를 수용할 수 있음
-            if idx%2==1: continue
-            else:
-                if idx == len(individual)-1: # 2개씩 보았을 때, 마지막 1개만 남은경우,
-                    pass
-                else: # 2개씩 보는 중 \\ 1->3 & 2->4 가 나온 상황
-                    customer_id_1,customer_id_2 = individual[idx], individual[idx+1]
-                    instance_index_1, instance_index_2 = instance_list[customer_id_1], instance_list[customer_id_2]
-                    instance_customer_1, instance_customer_2 = instance[instance_index_1], instance[instance_index_2]
-                    바로가는코스_1324 = dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']] + dist_matrix[instance_customer_1['destination']][instance_customer_2['origin']] + dist_matrix[instance_customer_2['origin']][instance_customer_2['destination']]
-                    코스1234 = dist_matrix[instance_customer_1['origin']][instance_customer_2['origin']] + dist_matrix[instance_customer_2['origin']][instance_customer_1['destination']] + dist_matrix[instance_customer_1['destination']][instance_customer_2['destination']]
-                    코스1243 = dist_matrix[instance_customer_1['origin']][instance_customer_2['origin']] + dist_matrix[instance_customer_2['origin']][instance_customer_2['destination']] + dist_matrix[instance_customer_2['destination']][instance_customer_1['destination']]
-
-                    if 바로가는코스_1324 <= depart_due_time: # 다음거 잇고 지하철역으로 뛰어도 도착한다
-                        if vehicle_load + instance_customer_1['demand'] + instance_customer_2['demand'] <= vehicle_capacity and 코스1234 <= 바로가는코스_1324: # 용량허용 & 최소시간이 1234가 더 짧은 경우
-                            pass # 코스 1234 를 처리하는 경우로 코딩하면됨
-                        elif vehicle_load + instance_customer_1['demand'] + instance_customer_2['demand'] <= vehicle_capacity and 코스1243 <= 바로가는코스_1324: # 용량허용 & 최소시간이 1243이 더 짧은 경우
-                            pass # 코스 1243 를 처리하는 경우로 코딩하면됨
-                        else: # 코스 1324를 처리하는 경우로 코딩하면됨
-                            pass
-                    else: pass
-
-        else: # 1->3 짜리 customer를 수용할 수 없음
-            # Save current sub-route
-            route.append(sub_route)
-
-            # Initialize a new sub-route and add to it --> 새 차가 와서 1->3을 수용한 상황
-            sub_route = [instance_customer_1['origin'], instance_customer_1['destination']]  # 힘내라 태완!
-            vehicle_load = instance_customer_1['demand']
-            elapsed_time = dist_matrix[0][instance_customer_1['origin']] + instance_customer_1['service_time'] + dist_matrix[instance_customer_1['origin']][instance_customer_1['destination']]  # origin에서 custom_id 위치까지 distance + service time계산하는 코드
-            arrival_time = arrival_time # 20240216 이거 지금 한번 짚고 넘어가야함 --HJ
-
-
-    # for idx, customer_id in enumerate(individual):
-        customer_id = individual[idx]
-        # Update vehicle load
-        instance_index, instance_index_next = instance_list[customer_id], instance_list[customer_id]
-        instance_customer = instance[instance_index]# instance[f'customer_{customer_id}']
-        customer_current, customer_destination = list(map(int, instance_index.split('_')[1].split('000')))
-        demand = instance_customer['demand'] # current의 demand (용량에 추가될것)
-
-        updated_vehicle_load = vehicle_load + demand # 지금의 용량
-        # Update elapsed time
-        depart_ind_time = instance_customer['due_time']
-
-        service_time = instance_customer['service_time']
-
-        # return_time = dist_matrix[customer_current][-1]  ## 0: Origin, -1: Dest
-        return_time = dist_matrix[customer_destination][-1]  ## 0: Origin, -1: Dest
-        updated_elapsed_time = elapsed_time + dist_matrix[last_customer_id][customer_current] + service_time + return_time
-        # updated_elapsed_time += dist_matrix[customer_current][customer_destination] # next position으로 이동하는 시간만큼 더해줌 --> 현재 customer_destination 에 도착한상황
-        updated_arrival_time = arrival_time + dist_matrix[last_customer_id][customer_current] + service_time
-        # updated_arrival_time += dist_matrix[customer_current][customer_destination] # next position으로 이동하는 시간만큼 더해줌 --> 현재 customer_destination 에 도착한상황
-        # Validate vehicle load and elapsed time
-        # if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time):
-
-        if (updated_vehicle_load <= vehicle_capacity) and (updated_elapsed_time <= depart_due_time) and (updated_arrival_time <= depart_ind_time):
-            # Add to current sub-route
-            sub_route.append(customer_current)
-            vehicle_load = updated_vehicle_load
-            elapsed_time = updated_elapsed_time - return_time
-            arrival_time = updated_arrival_time
-
-        else:
-            # Save current sub-route
-            route.append(sub_route)
-            # Initialize a new sub-route and add to it
-            sub_route = [customer_current] # 힘내라 태완!
-            vehicle_load = demand
-            elapsed_time = dist_matrix[0][customer_current] + service_time # origin에서 custom_id 위치까지 distance + service time계산하는 코드
-            arrival_time = arrival_time
-
-        # Update last customer ID
-
-        last_customer_id = customer_current # customer1[origin], customer2[dest] .... 이런 식으로 가능?
-    if sub_route != []:
-        # Save current sub-route before return if not empty
-
-        route.append(sub_route)
-
-    return route

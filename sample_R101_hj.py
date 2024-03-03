@@ -12,8 +12,9 @@ def main():
 
     # instance_name = 'Customized_Data_hj2'
     instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
+    # instance_name = 'Customized_Data_tw2_sample_7x7'
 
-    #instance_name = 'Customized_Data_hj_fixed_1'
+    # instance_name = 'Customized_Data_hj_fixed_1'
 
     """
     origin : 0 
