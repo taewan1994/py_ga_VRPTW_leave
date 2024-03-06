@@ -125,7 +125,7 @@ def check_add_subroute(sub_route, instance, customer, instance_list, costs): # [
 def ind2route(individual, instance, instance_list, costs):
     route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
     # Initialize a sub-route
-    sub_route, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], 0, 0, 0, 0
+    sub_route, disabled_customer, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], [], 0, 0, 0, 0
     dist_matrix = instance['distance_matrix']
     idx = 0
     # For test
@@ -135,10 +135,12 @@ def ind2route(individual, instance, instance_list, costs):
         if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs):
             sub_route.append(individual[idx])
         else:
-            route.append(sub_route)
+            #route.append(sub_route)
+            #승객 못태우면 넘어가기
+            disabled_customer.append(individual[idx])
             # Initialize a new sub-route and add to it
             # sub_route 초기화 초기화 초기화
-            sub_route=[individual[idx]]
+            #sub_route=[individual[idx]]
         last_customer_id = individual[idx]
         idx+=1
     if sub_route != []: route.append(sub_route)

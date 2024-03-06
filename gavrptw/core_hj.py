@@ -56,6 +56,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         # Update total cost
         total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
+    # 차량 수에 따른 패널티 부과
     if len(routes) == 1:
         total_cost = total_cost
     else:
@@ -217,6 +218,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
                 print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
                 print(f"Sub_Route_Distance: {sub_route_distance}")
+                #print(f"disabled_customer: {disabled_customer}")
         print(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
         if len(generation_break_checker)>20 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
