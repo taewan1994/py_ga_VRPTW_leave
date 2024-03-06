@@ -16,6 +16,7 @@ def new_path_find(sub_route, instance, instance_list, costs):
     node_destinations_permut = list()
     node_distances = defaultdict(dict)
     total_service_time = 0
+
     # TODO FOR TEST
     # sub_route = [0,1,3,5,7]
     # TODO END
@@ -99,6 +100,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
     on_bus_demand = 0
     total_distance = 0
     last_node = 0
+    due_time = 0
     updated_elapsed_time = 0
     total_costs, operating_costs = 0,0
     node_destination_dict = defaultdict(list)
@@ -114,24 +116,25 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                 on_bus_demand -= now_node_customers['demand']
                 # 내가 direct로 가는것보다 돌아감으로 인해 발생하는 costs
                 arrival_time - now_node_customers['direct_dest_arrival_time']
-                total_detoured_costs += delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
+                total_detoured_costs += 3* delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
 
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
-                total_wait_costs += wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
+                total_wait_costs += 3 * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
                 elapsed_time1 = 0
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
                     elapsed_time1 += now_node_customers1['service_time']
                 on_bus_demand += now_node_customers['demand']
                 elapsed_time += now_node_customers['service_time']
+                due_time += arrival_time + elapsed_time
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
                 temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1 + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
                 node_destination_dict[now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1].append(temp_customer)
 
         # 용량조건 and due_time 조건 and
-        if instance['vehicle_capacity'] < on_bus_demand and elapsed_time > instance['depart_dest']['due_time']:
+        if instance['vehicle_capacity'] < on_bus_demand and due_time > instance['depart_dest']['due_time']:
             return []
         last_node = now_node
 

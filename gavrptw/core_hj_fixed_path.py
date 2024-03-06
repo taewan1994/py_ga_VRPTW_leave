@@ -66,6 +66,7 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
             print(f"Wait_Cost: {total_wait_costs:.3f}")
             print(f"Detoured_Cost: {total_detoured_costs:.3f}")
             print(f"Total_Distance: {total_distances:.3f}")
+            print(f"Total_Operation cost: {operating_costs:.3f}")
             print(f"Total_Cost: {total_costs:.3f}\n")
 
         else:

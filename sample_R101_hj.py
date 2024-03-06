@@ -10,10 +10,10 @@ def main():
     '''main()'''
     random.seed(64)
 
-    # instance_name = 'Customized_Data_hj2'
-    # instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
-    # instance_name = 'Customized_Data_tw2_sample_7x7_route_2'
-    instance_name = 'Customized_Data_tw2_sample_7x7'
+    instance_name = 'Customized_Data_tw2_sample_7x7_ready=0'
+    #instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
+    #instance_name = 'Customized_Data_tw2_sample_7x7'
+    #instance_name = 'Customized_Data_tw2_sample_7x7_route_1_fixed'
 
     # instance_name = 'Customized_Data_hj_fixed_1'
 
@@ -24,10 +24,15 @@ def main():
     여기서 사용될 Customized_Data 에서는 customer(node)의 수를 1~89999 까지의 개수 (max 90000개) 까지의 노드 수만 계산하고자 만들어진 코드임 
     """
 
-    unit_cost = 8.0 # 단위 거리 당 비용
-    init_cost = 60.0 # 차량 한 대 당 기본 운행 비용
-    wait_cost = 1.5 # 내가 기다리는데 늦게와서 cost # service 받는 시점에 발생
-    delay_cost = 1 # 내가 늦게 목적지로 도착하게되서 발생하는 cost # 목적지 도착 시 발생
+    #unit_cost = 8.0 # 단위 거리 당 비용
+    #init_cost = 60.0 # 차량 한 대 당 기본 운행 비용
+    #wait_cost = 1.5 # 내가 기다리는데 늦게와서 cost # service 받는 시점에 발생
+    #delay_cost = 1 # 내가 늦게 목적지로 도착하게되서 발생하는 cost # 목적지 도착 시 발생
+
+    unit_cost = 428
+    init_cost = 58291
+    wait_cost = 695.4
+    delay_cost = 537.5
 
    # ind_size = 25
     ind_size = 15

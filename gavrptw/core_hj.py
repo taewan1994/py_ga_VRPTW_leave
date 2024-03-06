@@ -56,9 +56,14 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         # Update total cost
         total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
-    #fitness = 1.0 / total_cost
-    fitness = 1.0 / total_distance
+    if len(routes) == 1:
+        total_cost = total_cost
+    else:
+        total_cost = total_cost*10000
+    fitness = 1.0 / total_cost
+    #fitness = 1.0 / total_distance
     return (fitness, )
+
 
 
 def cx_partially_matched(ind1, ind2):
@@ -119,8 +124,8 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     csv_data = []
     print('Start of evolution')
 
-    # fitnesses = list(map(toolbox.evaluate, pop))
-    # fitnesses = list()
+    #fitnesses = list(map(toolbox.evaluate, pop))
+    #fitnesses = list()
     # for pop_i in tqdm(pop, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
     #     fitnesses.append(toolbox.evaluate(pop_i)) # pop_i: [15, 3, 20, 19, 12, 17, 21, 0, 6, 8, 24, 4, 2, 13, 22, 7, 26, 25, 1, 14, 10, 23, 9, 18, 16, 27, 5, 11]
 
@@ -234,7 +239,12 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     print(f'Fitness: {best_ind.fitness.values[0]}')
     print(f'Total cost: {1 / best_ind.fitness.values[0]}')
 
+
     total_cost = 0
+    total_wait_cost = 0
+    total_operating_cost = 0
+    total_detour_cost = 0
+
     fixed_total_cost=0
     best_route = ind2route(best_ind, instance, ind_list, costs)
     best_sub_paths = []
@@ -250,13 +260,20 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         # Update total cost
 
         total_cost = total_cost + sub_route_costs
+        total_wait_cost = total_wait_cost + sub_route_wait_costs
+        total_detour_cost = total_detour_cost + sub_route_detoured_costs
+        total_operating_cost = total_operating_cost + operating_costs
         best_sub_paths.append(path)
         print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
         print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
         print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
         print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
         print(f"Sub_Route_Distance: {sub_route_distance}")
-        print(f"Sub_Route_Total_Cost: {sub_route_costs}")
+
+    print(f"Route_Total_Cost: {total_cost}")
+    print(f"Route_Total_wait Cost: {total_wait_cost}")
+    print(f"Route_Total_detour Cost: {total_detour_cost}")
+    print(f"Route_Total_operating Cost: {total_operating_cost}")
 
 
     if export_csv:

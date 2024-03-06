@@ -32,17 +32,6 @@
         "ready_time": 10.0,
         "service_time": 3.0
     },
-    "customer_20007": {
-        "coordinates": {
-            "x": 1.0,
-            "y": 3.0
-        },
-        "demand": 1,
-        "destination": 7,
-        "due_time": 24.0,
-        "ready_time": 10.0,
-        "service_time": 3.0
-    },
     "customer_200099999": {
         "coordinates": {
             "x": 1.0,
@@ -251,7 +240,15 @@
             0.0
         ]
     ],
-    "instance_name": "Customized_Data_tw2_sample_7x7_route_1",
+    "fixed_route": [
+        0,
+        2,
+        4,
+        3,
+        6,
+        5
+    ],
+    "instance_name": "Customized_Data_tw2_sample_7x7_route_1_fixed",
     "max_vehicle_number": 1,
     "vehicle_capacity": 15.0
 }

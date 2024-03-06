@@ -1,0 +1,436 @@
+{
+    "customer_10002": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 2,
+        "destination": 2,
+        "due_time": 10.0,
+        "ready_time": 5.0,
+        "service_time": 1.0
+    },
+    "customer_10003": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 3,
+        "due_time": 10.0,
+        "ready_time": 5.0,
+        "service_time": 1.0
+    },
+    "customer_10004": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 2,
+        "destination": 4,
+        "due_time": 10.0,
+        "ready_time": 5.0,
+        "service_time": 1.0
+    },
+    "customer_10005": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 5,
+        "due_time": 10.0,
+        "ready_time": 5.0,
+        "service_time": 1.0
+    },
+    "customer_10006": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 6,
+        "due_time": 10.0,
+        "ready_time": 5.0,
+        "service_time": 1.0
+    },
+    "customer_100099999": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 5.0,
+        "service_time": 1.0
+    },
+    "customer_20004": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 2,
+        "destination": 4,
+        "due_time": 24.0,
+        "ready_time": 10.0,
+        "service_time": 3.0
+    },
+    "customer_20005": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 5,
+        "destination": 5,
+        "due_time": 24.0,
+        "ready_time": 10.0,
+        "service_time": 3.0
+    },
+    "customer_20006": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 3,
+        "destination": 6,
+        "due_time": 24.0,
+        "ready_time": 10.0,
+        "service_time": 3.0
+    },
+    "customer_20007": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 2,
+        "destination": 7,
+        "due_time": 24.0,
+        "ready_time": 10.0,
+        "service_time": 3.0
+    },
+    "customer_200099999": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 6,
+        "destination": 99999,
+        "due_time": 24.0,
+        "ready_time": 10.0,
+        "service_time": 3.0
+    },
+    "customer_30002": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 1,
+        "destination": 2,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_30004": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 1,
+        "destination": 4,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_30005": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 2,
+        "destination": 5,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_30006": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 4,
+        "destination": 6,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_30007": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 3,
+        "destination": 7,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_300099999": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 7,
+        "destination": 99999,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_40003": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 1,
+        "destination": 3,
+        "due_time": 26.0,
+        "ready_time": 7.0,
+        "service_time": 1.5
+    },
+    "customer_40005": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 5,
+        "due_time": 26.0,
+        "ready_time": 7.0,
+        "service_time": 1.5
+    },
+    "customer_40006": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 6,
+        "due_time": 26.0,
+        "ready_time": 7.0,
+        "service_time": 1.5
+    },
+    "customer_40007": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 7,
+        "due_time": 26.0,
+        "ready_time": 7.0,
+        "service_time": 1.5
+    },
+    "customer_400099999": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 6,
+        "destination": 99999,
+        "due_time": 26.0,
+        "ready_time": 7.0,
+        "service_time": 1.5
+    },
+    "customer_50004": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 1,
+        "destination": 4,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_50006": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 1,
+        "destination": 6,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_500099999": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 4,
+        "destination": 99999,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_60005": {
+        "coordinates": {
+            "x": 6.0,
+            "y": 4.0
+        },
+        "demand": 1,
+        "destination": 5,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_600099999": {
+        "coordinates": {
+            "x": 6.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "customer_700099999": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 18.0,
+        "ready_time": 15.0,
+        "service_time": 1.0
+    },
+    "depart_dest": {
+        "coordinates": {
+            "x": 8.0,
+            "y": 8.0
+        },
+        "demand": 0,
+        "destination": 99999,
+        "due_time": 100.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "depart_origin": {
+        "coordinates": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "demand": 0,
+        "destination": 0,
+        "due_time": 0.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "distance_matrix": [
+        [
+            0.0,
+            2.23606797749979,
+            3.1622776601683795,
+            4.47213595499958,
+            5.830951894845301,
+            7.280109889280518,
+            7.211102550927978,
+            9.219544457292887,
+            11.313708498984761
+        ],
+        [
+            2.23606797749979,
+            0.0,
+            2.23606797749979,
+            2.23606797749979,
+            4.123105625617661,
+            6.0,
+            5.0,
+            7.0710678118654755,
+            9.219544457292887
+        ],
+        [
+            3.1622776601683795,
+            2.23606797749979,
+            0.0,
+            3.1622776601683795,
+            2.8284271247461903,
+            4.123105625617661,
+            5.0990195135927845,
+            6.708203932499369,
+            8.602325267042627
+        ],
+        [
+            4.47213595499958,
+            2.23606797749979,
+            3.1622776601683795,
+            0.0,
+            3.1622776601683795,
+            5.385164807134504,
+            2.8284271247461903,
+            5.0,
+            7.211102550927978
+        ],
+        [
+            5.830951894845301,
+            4.123105625617661,
+            2.8284271247461903,
+            3.1622776601683795,
+            0.0,
+            2.23606797749979,
+            3.1622776601683795,
+            4.123105625617661,
+            5.830951894845301
+        ],
+        [
+            7.280109889280518,
+            6.0,
+            4.123105625617661,
+            5.385164807134504,
+            2.23606797749979,
+            0.0,
+            5.0,
+            5.0990195135927845,
+            6.082762530298219
+        ],
+        [
+            7.211102550927978,
+            5.0,
+            5.0990195135927845,
+            2.8284271247461903,
+            3.1622776601683795,
+            5.0,
+            0.0,
+            2.23606797749979,
+            4.47213595499958
+        ],
+        [
+            9.219544457292887,
+            7.0710678118654755,
+            6.708203932499369,
+            5.0,
+            4.123105625617661,
+            5.0990195135927845,
+            2.23606797749979,
+            0.0,
+            2.23606797749979
+        ],
+        [
+            11.313708498984761,
+            9.219544457292887,
+            8.602325267042627,
+            7.211102550927978,
+            5.830951894845301,
+            6.082762530298219,
+            4.47213595499958,
+            2.23606797749979,
+            0.0
+        ]
+    ],
+    "instance_name": "Customized_Data_tw2_sample_7x7",
+    "max_vehicle_number": 10,
+    "vehicle_capacity": 25.0
+}
