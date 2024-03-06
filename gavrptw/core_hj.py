@@ -57,7 +57,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
     # 차량 수에 따른 패널티 부과
-    if len(routes) == 1:
+    if len(routes) == 3:
         total_cost = total_cost
     else:
         total_cost = total_cost*10000
@@ -266,12 +266,19 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         total_detour_cost = total_detour_cost + sub_route_detoured_costs
         total_operating_cost = total_operating_cost + operating_costs
         best_sub_paths.append(path)
+        disabled_customer_set = []
+        for i in ind_list:
+            if i not in best_sub_route:
+                disabled_customer_set.append(i)
+
         print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
         print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
         print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
         print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
         print(f"Sub_Route_Distance: {sub_route_distance}")
+        print(f"ind_list: {ind_list}")
 
+    print(f"\n")
     print(f"Route_Total_Cost: {total_cost}")
     print(f"Route_Total_wait Cost: {total_wait_cost}")
     print(f"Route_Total_detour Cost: {total_detour_cost}")

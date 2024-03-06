@@ -135,12 +135,14 @@ def ind2route(individual, instance, instance_list, costs):
         if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs):
             sub_route.append(individual[idx])
         else:
-            #route.append(sub_route)
-            #승객 못태우면 넘어가기
-            disabled_customer.append(individual[idx])
-            # Initialize a new sub-route and add to it
             # sub_route 초기화 초기화 초기화
-            #sub_route=[individual[idx]]
+            route.append(sub_route)
+            sub_route=[individual[idx]]
+
+            #승객 못태우면 넘어가기
+            #disabled_customer.append(individual[idx])
+            # Initialize a new sub-route and add to it
+
         last_customer_id = individual[idx]
         idx+=1
     if sub_route != []: route.append(sub_route)
