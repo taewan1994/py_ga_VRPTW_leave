@@ -57,7 +57,7 @@ def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, de
         total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
     # 차량 수에 따른 패널티 부과
-    if len(routes) == 3:
+    if len(routes) == 1:
         total_cost = total_cost
     else:
         total_cost = total_cost*10000

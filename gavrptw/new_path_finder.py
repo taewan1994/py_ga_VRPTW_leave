@@ -121,7 +121,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
-                total_wait_costs += 3 * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
+                total_wait_costs += 0*3 * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
                 elapsed_time1 = 0
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
                     elapsed_time1 += now_node_customers1['service_time']
