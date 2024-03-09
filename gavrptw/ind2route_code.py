@@ -135,9 +135,13 @@ def ind2route(individual, instance, instance_list, costs):
         if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs):
             sub_route.append(individual[idx])
         else:
+            if len(route) <= 2:
+
             # sub_route 초기화 초기화 초기화
-            # route.append(sub_route)
-            # sub_route=[individual[idx]]
+               route.append(sub_route)
+               sub_route=[individual[idx]]
+
+            else:
 
             #승객 못태우면 넘어가기
             disabled_customer.append(individual[idx])
