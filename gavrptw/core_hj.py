@@ -143,7 +143,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     # HJ: For multiprocessing
 
 
-    generation_break_checker = []
+    generation_break_checker, best_ind_list = [], []
     for ind, fit in zip(pop, fitnesses):
         ind.fitness.values = fit
     print(f'  Evaluated {len(pop)} individuals')
@@ -202,7 +202,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         best_ind = tools.selBest(pop, 1)[0]
         total_cost = 0
         fixed_total_cost = 0
-        best_sub_paths = []
+        best_sub_paths = [] 
         best_route = ind2route(best_ind, instance, ind_list, costs)
         for idx_best, best_sub_route in enumerate(best_route):
             temp = new_path_find(best_sub_route, instance, ind_list, costs)
@@ -219,10 +219,10 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 #print(f"disabled_customer: {disabled_customer}")
         print(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
-        if len(generation_break_checker)>20 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
+        if len(generation_break_checker)>10 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
             # 적어도 10번은 무조건 진행할 수 있도록  && 마지막 3번의 평균의 95% cost보다, 현재의 cost가 크다면 (generation이 잘 진행되고있지 못하다고 판단된다면) : break
             break
-        generation_break_checker.append(total_cost)
+        generation_break_checker.append(total_cost) ; best_ind_list.append(best_ind)
         if export_csv:
             csv_row = {
                 'generation': gen,
@@ -235,10 +235,12 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
             csv_data.append(csv_row)
     print('-- End of (successful) evolution --')
     best_ind = tools.selBest(pop, 1)[0]
+    # Get Best Individuals 
+    print('-- Get Best IndList evolution --')
+    best_ind = best_ind_list[sorted([[i,v] for i,v in enumerate(generation_break_checker)], key=lambda x: x[1])[0][0]]
     print(f'Best individual: {best_ind}')
     print(f'Fitness: {best_ind.fitness.values[0]}')
     print(f'Total cost: {1 / best_ind.fitness.values[0]}')
-
 
     total_cost = 0
     total_wait_cost = 0
