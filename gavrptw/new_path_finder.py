@@ -3,6 +3,9 @@ from itertools import permutations, combinations
 from copy import deepcopy
 import time
 
+
+
+
 def new_path_find(sub_route, instance, instance_list, costs):
     # 현재의 sub_route 로 받은 customer 들을 이용한 최단 경로루트 생성 및 cost 계산. 
     unit_cost, init_cost, wait_cost, delay_cost = costs # costs = [unit_cost, init_cost, wait_cost, delay_cost]
