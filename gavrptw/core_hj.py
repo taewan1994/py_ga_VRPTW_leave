@@ -214,6 +214,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
                 print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
                 print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
+                print(f"Sub_Route_operating_cost: {operating_costs}")
                 print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
                 print(f"Sub_Route_Distance: {sub_route_distance}")
                 print(f"Sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")

@@ -119,7 +119,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                 on_bus_demand -= now_node_customers['demand']
                 # 내가 direct로 가는것보다 돌아감으로 인해 발생하는 costs
                 arrival_time - now_node_customers['direct_dest_arrival_time']
-                total_detoured_costs += 3* delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
+                total_detoured_costs += now_node_customers['demand'] * 3* delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
 
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
