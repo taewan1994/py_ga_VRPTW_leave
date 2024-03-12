@@ -267,6 +267,8 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         total_wait_cost = total_wait_cost + sub_route_wait_costs
         total_detour_cost = total_detour_cost + sub_route_detoured_costs
         total_operating_cost = total_operating_cost + operating_costs
+        Total_Demand = Total_Demand + sub_route_people(best_sub_route, instance, ind_list)
+        Total_distance = Total_distance + sub_route_distance
         best_sub_paths.append(path)
         disabled_customer_set = []
         for i in ind_list:
@@ -287,6 +289,8 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     print(f"Route_Total_wait Cost: {total_wait_cost}")
     print(f"Route_Total_detour Cost: {total_detour_cost}")
     print(f"Route_Total_operating Cost: {total_operating_cost}")
+    print(f"Route_Total_Demand: {Total_Demand}")
+    print(f"Route_Total_Distance: {Total_distance}")
 
 
     if export_csv:

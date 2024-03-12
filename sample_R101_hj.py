@@ -10,7 +10,7 @@ def main():
     '''main()'''
     random.seed(64)
 
-    instance_name = 'Customized_Data_7x7_OD_100,ready=0'
+    instance_name = 'Customized_Data_7x7_OD_50,ready=0'
     #instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
     #instance_name = 'Customized_Data_tw2_sample_7x7'
     #instance_name = 'Customized_Data_tw2_sample_7x7_route_1_fixed'
