@@ -132,13 +132,13 @@ def ind2route(individual, instance, instance_list, costs):
     # individual = [0,1,2,3]
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
-        if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs):
+        if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):
             sub_route.append(individual[idx])
         #route 개수를 n개로 하고 싶으면 n-1 기입
-        elif len(route) < 1:
-            # sub_route 초기화 초기화 초기화
-            route.append(sub_route)
-            sub_route=[individual[idx]]
+        #elif len(route) < 1:
+        #    # sub_route 초기화 초기화 초기화
+        #    route.append(sub_route)
+        #    sub_route=[individual[idx]]
         else:
             #승객 못태우면 넘어가기
             disabled_customer.append(individual[idx])

@@ -104,6 +104,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
     total_distance = 0
     last_node = 0
     due_time = 0
+    fare = 0
     updated_elapsed_time = 0
     total_costs, operating_costs = 0,0
     node_destination_dict = defaultdict(list)
@@ -131,6 +132,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                 on_bus_demand += now_node_customers['demand']
                 elapsed_time += now_node_customers['service_time']
                 due_time += arrival_time + elapsed_time
+                fare += 1450 * now_node_customers['demand']
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
                 temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1 + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
@@ -143,7 +145,9 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
 
     # total_costs = total_wait_costs + total_detoured_costs # 기다림시간비용 + 우회시간비용
     travel_time_costs = total_wait_costs + total_detoured_costs # 사람 travel cost
-    operating_costs = init_cost + unit_cost * total_distance # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    #operating_costs = init_cost + unit_cost * total_distance # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    #operating_costs = 1.02*( init_cost + unit_cost * total_distance) -fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     total_costs = travel_time_costs + operating_costs # 찐막 cost
 
 

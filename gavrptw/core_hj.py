@@ -202,7 +202,8 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         best_ind = tools.selBest(pop, 1)[0]
         total_cost = 0
         fixed_total_cost = 0
-        best_sub_paths = [] 
+        best_sub_paths = []
+        sub_fare = 0
         best_route = ind2route(best_ind, instance, ind_list, costs)
         for idx_best, best_sub_route in enumerate(best_route):
             temp = new_path_find(best_sub_route, instance, ind_list, costs)
@@ -217,11 +218,12 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 print(f"Sub_Route_operating_cost: {operating_costs}")
                 print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
                 print(f"Sub_Route_Distance: {sub_route_distance}")
+                print(f"Sub_Route_fare: {operating_costs - 1450*sub_route_people(best_sub_route, instance, ind_list)}")
                 print(f"Sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
                 #print(f"disabled_customer: {disabled_customer}")
         print(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
-        if len(generation_break_checker)>10 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
+        if len(generation_break_checker)>20 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
             # 적어도 10번은 무조건 진행할 수 있도록  && 마지막 3번의 평균의 95% cost보다, 현재의 cost가 크다면 (generation이 잘 진행되고있지 못하다고 판단된다면) : break
             break
         generation_break_checker.append(total_cost) ; best_ind_list.append(best_ind)
@@ -248,6 +250,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     total_wait_cost = 0
     total_operating_cost = 0
     total_detour_cost = 0
+    Total_distance = 0
 
     fixed_total_cost=0
     best_route = ind2route(best_ind, instance, ind_list, costs)
@@ -267,7 +270,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         total_wait_cost = total_wait_cost + sub_route_wait_costs
         total_detour_cost = total_detour_cost + sub_route_detoured_costs
         total_operating_cost = total_operating_cost + operating_costs
-        Total_Demand = Total_Demand + sub_route_people(best_sub_route, instance, ind_list)
+        # Total_Demand = Total_Demand + sub_route_people(best_sub_route, instance, ind_list)
         Total_distance = Total_distance + sub_route_distance
         best_sub_paths.append(path)
         disabled_customer_set = []
@@ -281,7 +284,9 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
         print(f"Sub_Route_Distance: {sub_route_distance}")
         print(f"sub_route_Operation_Cost: {operating_costs}")
+        print(f"sub_route_pure_Operation_Cost: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
         print(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
+        print(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
         print(f"ind_list: {ind_list}\n")
 
     print(f"\n")
@@ -289,8 +294,9 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     print(f"Route_Total_wait Cost: {total_wait_cost}")
     print(f"Route_Total_detour Cost: {total_detour_cost}")
     print(f"Route_Total_operating Cost: {total_operating_cost}")
-    print(f"Route_Total_Demand: {Total_Demand}")
+    # print(f"Route_Total_Demand: {total_loaded_count}")
     print(f"Route_Total_Distance: {Total_distance}")
+    #print(f"Sub_Route_fare: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
 
 
     if export_csv:
