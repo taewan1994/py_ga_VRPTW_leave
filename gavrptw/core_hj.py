@@ -218,8 +218,9 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 print(f"Sub_Route_operating_cost: {operating_costs}")
                 print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
                 print(f"Sub_Route_Distance: {sub_route_distance}")
-                print(f"Sub_Route_fare: {operating_costs - 1450*sub_route_people(best_sub_route, instance, ind_list)}")
+                print(f"Sub_Route_fare: {1450*sub_route_people(best_sub_route, instance, ind_list)}")
                 print(f"Sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
+                print(f"sub_route_pure_Operation_Cost: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list) - sub_route_detoured_costs}")
                 #print(f"disabled_customer: {disabled_customer}")
         print(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
@@ -284,7 +285,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
         print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
         print(f"Sub_Route_Distance: {sub_route_distance}")
         print(f"sub_route_Operation_Cost: {operating_costs}")
-        print(f"sub_route_pure_Operation_Cost: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
+        print(f"sub_route_pure_Operation_Cost: {total_cost + 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
         print(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
         print(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
         print(f"ind_list: {ind_list}\n")

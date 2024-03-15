@@ -146,8 +146,8 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
     # total_costs = total_wait_costs + total_detoured_costs # 기다림시간비용 + 우회시간비용
     travel_time_costs = total_wait_costs + total_detoured_costs # 사람 travel cost
     #operating_costs = init_cost + unit_cost * total_distance # 차량 한 대 당 기본 운행 비용 + 거리운행비용
-    #operating_costs = 1.02*( init_cost + unit_cost * total_distance) -fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
-    operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    operating_costs = 1.02*( init_cost + unit_cost * total_distance) - fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     total_costs = travel_time_costs + operating_costs # 찐막 cost
 
 
