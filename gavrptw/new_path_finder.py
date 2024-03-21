@@ -126,8 +126,11 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                 drop_off = now_node_customers['destination']
                 # direct_distance = node_distances[pick_up][drop_off]
                 # detour_distance = total_distance - node_distances[]
-                detour_rate = now_node_customers['direct_distance']/(total_distance- now_node_customers['pick_up_distance'])
-                if detour_rate < 0.4:
+                if now_node_customers['direct_distance'] == 0:
+                    detour_rate == 0
+                else:
+                    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
+                if detour_rate > 0.4:
                     return[]
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
@@ -142,10 +145,14 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                 fare += 1450 * now_node_customers['demand']
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
-                temp_customer['pick_up_distance'] += node_distances[last_node][now_node]
-                temp_customer['direct_distance'] = node_distances[now_node_customers]['origin']['destination']
+
                 temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1 + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
                 node_destination_dict[now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1].append(temp_customer)
+                #temp_customer['pick_up_distance'] = node_distances[last_node][now_node]
+                temp_customer['pick_up_distance'] = total_distance
+                temp_customer['direct_distance'] =  node_distances[now_node_customers['origin']][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
+
+
 
         # 용량조건 and due_time 조건 and
         if instance['vehicle_capacity'] < on_bus_demand and due_time > instance['depart_dest']['due_time']:
