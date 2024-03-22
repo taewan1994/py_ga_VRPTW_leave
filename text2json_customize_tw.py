@@ -8,7 +8,7 @@ from gavrptw.utils_hj import text2json, text2json_new
 def main():
     '''main()'''
     # text2json(customize=True)
-    jsonname='7x7_OD_50,1to9' # 앞으로 쓸 커스텀 데이터 (DEST있는) 에서는 Customized_Data_XXXXX.txt 의 XXXXX부분만 여기 적어주면 됨
+    jsonname='7x7_OD_100,1to9' # 앞으로 쓸 커스텀 데이터 (DEST있는) 에서는 Customized_Data_XXXXX.txt 의 XXXXX부분만 여기 적어주면 됨
     text2json_new(customize=True, json_name=jsonname)
 
 

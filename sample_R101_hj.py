@@ -20,7 +20,7 @@ def get_args():
     parser.add_argument("--debug", action='store_true', help="Whether to run debug.")  
     
     parser.add_argument('--mode', type=str, default='dynamic', choices=['dynamic','fixed'])
-    parser.add_argument('--log_name', type=str, default='태완바보')
+    parser.add_argument('--log_name', type=str, default='detour0.4~0.6')
     parser.add_argument('--instance_name', type=str, default='Customized_Data_7x7_OD_50,1to9')
     parser.add_argument('--unit_cost', type=float, default=428)
     parser.add_argument('--init_cost', type=float, default=58291)
@@ -143,23 +143,32 @@ def main_starter():
     instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
     detour_rate_threshold_list=[0.4, 0.5, 0.6]
     ### Start 1st program
-    args=get_args()
-    args.instance_name = 'Customized_Data_7x7_OD_50,1to9'
-    args.detour_rate_threshold = 0.4
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_7x7_OD_50,1to9'
+    args.detour_rate_threshold = detour_rate
     main(args)
     
     ### Start 2nd program
-    args=get_args()
-    args.instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
-    args.detour_rate_threshold = 0.5
-    main(args)
-    
-    ### For문 예시
     for detour_rate in detour_rate_threshold_list:
-        args=get_args()
-        args.instance_name = 'Customized_Data_tw2_sampaaasdasds'
-        args.detour_rate_threshold = detour_rate
-        main(args)
+        args = get_args()
+        args.instance_name = 'Customized_Data_7x7_OD_100,1to9'
+    args.detour_rate_threshold = detour_rate
+    main(args)
+
+    ### Start 3nd program
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_7x7_OD_150,1to9'
+    args.detour_rate_threshold = detour_rate
+    main(args)
+
+    ### For문 예시
+    # for detour_rate in detour_rate_threshold_list:
+    #     args=get_args()
+    #     args.instance_name = 'Customized_Data_tw2_sampaaasdasds'
+    #     args.detour_rate_threshold = detour_rate
+    #     main(args)
     ### 이런식으로 args 새로 받아온 다음, instance_name, detour_rate_threshold 들 지정해주고, 돌려도 됨.
 
 
