@@ -16,6 +16,8 @@ import time
 from tqdm import tqdm
 import multiprocessing
 from itertools import chain
+from loguru import logger
+
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
     route_str = 'O'
@@ -28,10 +30,10 @@ def print_route(route, merge=False):
             route_str = f'{route_str} - {customer_id}'
         sub_route_str = f'{sub_route_str} - D'
         if not merge:
-            print(f'  Vehicle {sub_route_count}\'s route: {sub_route_str}')
+            logger.info(f'  Vehicle {sub_route_count}\'s route: {sub_route_str}')
         route_str = f'{route_str} - D'
     if merge:
-        print(route_str)
+        logger.info(route_str)
 
 def multi_eval_vrptw(individual_list, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     output=[]
@@ -90,7 +92,7 @@ def mut_inverse_indexes(individual):
     return (individual, )
 
 
-def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
+def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
     '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
     from deap import base, creator, tools
     if customize_data: json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
@@ -121,7 +123,7 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     pop = toolbox.population(n=pop_size)
     # Results holders for exporting results to CSV file
     csv_data = []
-    print('Start of evolution')
+    logger.info('Start of evolution')
 
     #fitnesses = list(map(toolbox.evaluate, pop))
     #fitnesses = list()
@@ -146,12 +148,12 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     generation_break_checker, best_ind_list = [], []
     for ind, fit in zip(pop, fitnesses):
         ind.fitness.values = fit
-    print(f'  Evaluated {len(pop)} individuals')
+    logger.info(f'  Evaluated {len(pop)} individuals')
     # Begin the evolution
     start_time = time.time()
     for gen in range(n_gen):
-        print(f"{gen} generation Start time: {time.time() - start_time}")
-        print(f'-- Generation {gen} --')
+        logger.info(f"{gen} generation Start time: {time.time() - start_time}")
+        logger.info(f'-- Generation {gen} --')
         # Select the next generation individuals
         offspring = toolbox.select(pop, len(pop))
         # Clone the selected individuals
@@ -183,19 +185,19 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
 
         for ind, fit in zip(invalid_ind, fitnesses):
             ind.fitness.values = fit
-        print(f'  Evaluated {len(invalid_ind)} individuals')
+        logger.info(f'  Evaluated {len(invalid_ind)} individuals')
         # The population is entirely replaced by the offspring
         pop[:] = offspring
-        # Gather all the fitnesses in one list and print the stats
+        # Gather all the fitnesses in one list and logger.info the stats
         fits = [ind.fitness.values[0] for ind in pop]
         length = len(pop)
         mean = sum(fits) / length
         sum2 = sum([x**2 for x in fits])
         std = abs(sum2 / length - mean**2)**0.5
-        print(f'  Min {min(fits)}')
-        print(f'  Max {max(fits)}')
-        print(f'  Avg {mean}')
-        print(f'  Std {std}')
+        logger.info(f'  Min {min(fits)}')
+        logger.info(f'  Max {max(fits)}')
+        logger.info(f'  Avg {mean}')
+        logger.info(f'  Std {std}')
         # Write data to holders for exporting results to CSV file
 
         # HJ: Generation마다 best에 대한 출력을 해보자 start
@@ -212,17 +214,17 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
                 total_cost = total_cost + sub_route_costs
                 best_sub_paths.append(path)
-                print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
-                print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
-                print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
-                print(f"Sub_Route_operating_cost: {operating_costs}")
-                print(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
-                print(f"Sub_Route_Distance: {sub_route_distance}")
-                print(f"Sub_Route_fare: {1450*sub_route_people(best_sub_route, instance, ind_list)}")
-                print(f"Sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
-                print(f"sub_route_pure_Operation_Cost: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list) - sub_route_detoured_costs}")
-                #print(f"disabled_customer: {disabled_customer}")
-        print(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
+                logger.info(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
+                logger.info(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
+                logger.info(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
+                logger.info(f"Sub_Route_operating_cost: {operating_costs}")
+                logger.info(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
+                logger.info(f"Sub_Route_Distance: {sub_route_distance}")
+                logger.info(f"Sub_Route_fare: {1450*sub_route_people(best_sub_route, instance, ind_list)}")
+                logger.info(f"Sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
+                logger.info(f"sub_route_pure_Operation_Cost: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list) - sub_route_detoured_costs}")
+                #logger.info(f"disabled_customer: {disabled_customer}")
+        logger.info(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
         if len(generation_break_checker)>20 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
             # 적어도 10번은 무조건 진행할 수 있도록  && 마지막 3번의 평균의 95% cost보다, 현재의 cost가 크다면 (generation이 잘 진행되고있지 못하다고 판단된다면) : break
@@ -238,14 +240,14 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
                 'std_fitness': std,
             }
             csv_data.append(csv_row)
-    print('-- End of (successful) evolution --')
+    logger.info('-- End of (successful) evolution --')
     best_ind = tools.selBest(pop, 1)[0]
     # Get Best Individuals 
-    print('-- Get Best IndList evolution --')
+    logger.info('-- Get Best IndList evolution --')
     best_ind = best_ind_list[sorted([[i,v] for i,v in enumerate(generation_break_checker)], key=lambda x: x[1])[0][0]]
-    print(f'Best individual: {best_ind}')
-    print(f'Fitness: {best_ind.fitness.values[0]}')
-    print(f'Total cost: {1 / best_ind.fitness.values[0]}')
+    logger.info(f'Best individual: {best_ind}')
+    logger.info(f'Fitness: {best_ind.fitness.values[0]}')
+    logger.info(f'Total cost: {1 / best_ind.fitness.values[0]}')
 
     total_cost = 0
     total_wait_cost = 0
@@ -257,9 +259,9 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
     best_route = ind2route(best_ind, instance, ind_list, costs)
     best_sub_paths = []
     best_fixed_paths=[]
-    print(f'HJ Changed output Print\n')
+    logger.info(f'HJ Changed output logger.info\n')
     for idx_best, best_sub_route in enumerate(best_route):
-        print(f"\n")
+        logger.info(f"\n")
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
         temp = new_path_find(best_sub_route, instance, ind_list, costs)
         path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
@@ -279,31 +281,31 @@ def run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_
             if i not in best_sub_route:
                 disabled_customer_set.append(i)
 
-        print(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
-        print(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
-        print(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
-        print(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
-        print(f"Sub_Route_Distance: {sub_route_distance}")
-        print(f"sub_route_Operation_Cost: {operating_costs}")
-        print(f"sub_route_pure_Operation_Cost: {total_cost + 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
-        print(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
-        print(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
-        print(f"ind_list: {ind_list}\n")
+        logger.info(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
+        logger.info(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
+        logger.info(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
+        logger.info(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
+        logger.info(f"Sub_Route_Distance: {sub_route_distance}")
+        logger.info(f"sub_route_Operation_Cost: {operating_costs}")
+        logger.info(f"sub_route_pure_Operation_Cost: {total_cost + 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
+        logger.info(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
+        logger.info(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
+        logger.info(f"ind_list: {ind_list}\n")
 
-    print(f"\n")
-    print(f"Route_Total_Cost: {total_cost}")
-    print(f"Route_Total_wait Cost: {total_wait_cost}")
-    print(f"Route_Total_detour Cost: {total_detour_cost}")
-    print(f"Route_Total_operating Cost: {total_operating_cost}")
-    # print(f"Route_Total_Demand: {total_loaded_count}")
-    print(f"Route_Total_Distance: {Total_distance}")
-    #print(f"Sub_Route_fare: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
+    logger.info(f"\n")
+    logger.info(f"Route_Total_Cost: {total_cost}")
+    logger.info(f"Route_Total_wait Cost: {total_wait_cost}")
+    logger.info(f"Route_Total_detour Cost: {total_detour_cost}")
+    logger.info(f"Route_Total_operating Cost: {total_operating_cost}")
+    # logger.info(f"Route_Total_Demand: {total_loaded_count}")
+    logger.info(f"Route_Total_Distance: {Total_distance}")
+    #logger.info(f"Sub_Route_fare: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
 
 
     if export_csv:
         csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
-        csv_file = os.path.join(BASE_DIR, 'results', csv_file_name)
-        print(f'Write to file: {csv_file}')
+        csv_file = os.path.join(args.log_dir, csv_file_name)
+        logger.info(f'Write to file: {csv_file}')
         make_dirs_for_file(path=csv_file)
         if not exist(path=csv_file, overwrite=True):
             with io.open(csv_file, 'wt', encoding='utf-8', newline='') as file_object:

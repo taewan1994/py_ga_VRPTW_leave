@@ -10,6 +10,7 @@ import heapq
 from collections import defaultdict
 from . import ind2route_old
 from . import new_path_finder
+from loguru import logger
 """
 ---240221 진행 내용---
 00000

@@ -1,21 +1,87 @@
 # -*- coding: utf-8 -*-
 
 '''sample_R101.py'''
-
+import os 
+import sys 
+import argparse
 import random
 from gavrptw.core_hj import run_gavrptw
 from gavrptw.core_hj_fixed_path import run_vrptw_fixed
+from loguru import logger
+from datetime import datetime, timezone
+from pytz import timezone
 
-def main():
+def get_args():
+    parser = argparse.ArgumentParser()
+    
+    parser.add_argument('--home', type=str, default=os.path.dirname(__file__))
+    parser.add_argument('--time', type=str, default=datetime.now(timezone('Asia/Seoul')).strftime('%y%m%d_%H%M%S'))
+    parser.add_argument('--log_dir', type=str, default='logs')
+    parser.add_argument("--debug", action='store_true', help="Whether to run debug.")  
+    
+    parser.add_argument('--mode', type=str, default='dynamic', choices=['dynamic','fixed'])
+    parser.add_argument('--log_name', type=str, default='태완바보')
+    parser.add_argument('--instance_name', type=str, default='Customized_Data_7x7_OD_50,1to9')
+    parser.add_argument('--unit_cost', type=float, default=428)
+    parser.add_argument('--init_cost', type=float, default=58291)
+    parser.add_argument('--wait_cost', type=float, default=695.4)
+    parser.add_argument('--delay_cost', type=float, default=537.5)
+
+    parser.add_argument('--ind_size', type=int, default=15)
+    parser.add_argument('--pop_size', type=int, default=100)
+    parser.add_argument('--cx_pb', type=float, default=0.85)
+    parser.add_argument('--mut_pb', type=float, default=0.01)
+    parser.add_argument('--n_gen', type=int, default=50)
+
+    parser.add_argument('--export_csv', type=bool, default=True)
+
+    args = parser.parse_args()
+    args.log_dir = os.path.join(args.home, args.log_dir, f"{args.time}_{args.mode}_{args.log_name}")
+    makedirs(os.path.join(args.home, args.log_dir))
+    makedirs(args.log_dir)
+
+    return args
+
+def makedirs(path):
+    if not os.path.exists(path):
+        os.makedirs(path)
+
+def initLogging(args):
+    import git ## pip install gitpython
+    filename = f"{args.time}_{args.log_name}.txt" 
+    if args.debug: filename = f"DEBUG_{filename}"
+    if os.path.exists(os.path.join(args.log_dir, filename)): 
+        logger.info("log_dir exists. ")
+    filename = os.path.join(args.log_dir, filename)
+    logger.remove()
+    fmt = "<green>{time:YYMMDD_HH:mm:ss}</green> | {message}"
+    # if not args.debug : 
+    logger.add(filename, format=fmt, encoding='utf-8')
+    logger.add(sys.stdout, format=fmt, level="INFO", colorize=True)
+    logger.info(f"FILENAME: {filename}")
+    try: logger.info(f"Git commit massages: {git.Repo(search_parent_directories=True).head.object.hexsha[:7]}")
+    except: pass
+    logger.info('Commend: {}'.format(', '.join(map(str, sys.argv))))
+    logger.info(f'@@@@@@@@@@Args:@@@@@@@')
+    for k,v in vars(args).items():
+        logger.info(f"{k}: {v}")
+    
+    return logger
+
+def main(args = None):
     '''main()'''
+    if args: pass 
+    else: args = get_args()
+    logger = initLogging(args)
     random.seed(64)
 
-    instance_name = 'Customized_Data_7x7_OD_50,1to9'
+    # instance_name = 'Customized_Data_7x7_OD_50,1to9'
     #instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
     #instance_name = 'Customized_Data_tw2_sample_7x7'
     #instance_name = 'Customized_Data_tw2_sample_7x7_route_1_fixed'
 
     # instance_name = 'Customized_Data_hj_fixed_1'
+    instance_name = args.instance_name
 
     """
     origin : 0 
@@ -29,26 +95,27 @@ def main():
     #wait_cost = 1.5 # 내가 기다리는데 늦게와서 cost # service 받는 시점에 발생
     #delay_cost = 1 # 내가 늦게 목적지로 도착하게되서 발생하는 cost # 목적지 도착 시 발생
 
-    unit_cost = 428
-    init_cost = 58291
-    wait_cost = 695.4
-    delay_cost = 537.5
+    unit_cost = args.unit_cost 
+    init_cost = args.init_cost 
+    wait_cost = args.wait_cost 
+    delay_cost = args.delay_cost 
 
+    ind_size = args.ind_size 
+    pop_size = args.pop_size 
+    cx_pb = args.cx_pb 
+    mut_pb = args.mut_pb 
+    n_gen = args.n_gen 
    # ind_size = 25
-    ind_size = 15
-    pop_size = 100
-    cx_pb = 0.85
-    mut_pb = 0.01
-    n_gen = 50
 
 
-    export_csv = False # csv로 저장하고싶으면 여기에 True 입력하기
+    export_csv = args.export_csv # csv로 저장하고싶으면 여기에 True 입력하기
+
     if 'fixed' in instance_name.lower():
         run_vrptw_fixed(instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
             wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \
             cx_pb=cx_pb, mut_pb=mut_pb, n_gen=n_gen, export_csv=export_csv, customize_data=True if 'custom' in instance_name.lower() else False)
     else:
-        run_gavrptw(instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
+        run_gavrptw(args=args, instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
         wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \
         cx_pb=cx_pb, mut_pb=mut_pb, n_gen=n_gen, export_csv=export_csv, customize_data=True if 'custom' in instance_name.lower() else False)
 

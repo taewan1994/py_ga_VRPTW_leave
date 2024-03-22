@@ -11,6 +11,7 @@ from .ind2route_code import ind2route, get_fixed_route_result
 from .sub_route_minimum_cost import sub_route_to_minimum_cost_path
 from collections import defaultdict
 from .new_path_finder import fixed_path_traveler
+from loguru import logger
 
 def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
     '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
@@ -25,7 +26,7 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
     instance_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
     for key in instance_list:
         instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
-    print("Instance 처리완료")
+    logger.info("Instance 처리완료")
     node_origins, node_destinations = set(), set()
     node_origin_dict = defaultdict(list)
     node_origins.add(0)  # 0번에서 출발하는 코스 default 추가
@@ -60,26 +61,26 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
             travel_time_costs += route_travel_time_costs
             operating_costs = route_operating_costs
             total_costs = travel_time_costs + operating_costs
-            # print(f"\nNode: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
-            print(f"Sub_Route_: {traveler_input} 까지 진행 , Cost: {route_costs:.3f}")
-            print(f"Sub_Path_: {' -> '.join(list(map(str, path)))}")
-            print(f"Wait_Cost: {total_wait_costs:.3f}")
-            print(f"Detoured_Cost: {total_detoured_costs:.3f}")
-            print(f"Total_Distance: {total_distances:.3f}")
-            print(f"Total_Operation cost: {operating_costs:.3f}")
-            print(f"Total_Cost: {total_costs:.3f}\n")
+            # logger.info(f"\nNode: {raw_fixed_path[:idxx]} 까지 진행 , Cost: {route_costs}")
+            logger.info(f"Sub_Route_: {traveler_input} 까지 진행 , Cost: {route_costs:.3f}")
+            logger.info(f"Sub_Path_: {' -> '.join(list(map(str, path)))}")
+            logger.info(f"Wait_Cost: {total_wait_costs:.3f}")
+            logger.info(f"Detoured_Cost: {total_detoured_costs:.3f}")
+            logger.info(f"Total_Distance: {total_distances:.3f}")
+            logger.info(f"Total_Operation cost: {operating_costs:.3f}")
+            logger.info(f"Total_Cost: {total_costs:.3f}\n")
 
         else:
             fixed_path_list.append(temp_fixed_path)
             temp_fixed_path = [fixed_node, ]
-            print(f"new fixed_path_list: {fixed_path_list}\n, temp_fixed_path: {temp_fixed_path}")
+            logger.info(f"new fixed_path_list: {fixed_path_list}\n, temp_fixed_path: {temp_fixed_path}")
         # 일단 아직은 좀더 처리 필요한 코드 상태
 
 
     # total_cost = sum(time_costs) + fixed_transport_cost
     # 평균재차인원 =  sum(재차인원list) / (len(재차인원list)-1)
-    # print(f"FIXED_평균재차인원: {평균재차인원:.3f} 명/정거장")
-    # print(f"FIXED_Transport_Cost: {fixed_transport_cost:.3f}")
-    # print(f"FIXED_Total_Cost: {total_cost:.3f}")
+    # logger.info(f"FIXED_평균재차인원: {평균재차인원:.3f} 명/정거장")
+    # logger.info(f"FIXED_Transport_Cost: {fixed_transport_cost:.3f}")
+    # logger.info(f"FIXED_Total_Cost: {total_cost:.3f}")
 
 

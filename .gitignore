@@ -114,3 +114,4 @@ Thumbs.db
 /data/json/*
 /data/text/
 /data/text/*
+/logs/
