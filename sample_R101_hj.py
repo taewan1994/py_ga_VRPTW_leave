@@ -158,7 +158,7 @@ def main_starter():
     for detour_rate in detour_rate_threshold_list:
         args=get_args()
         args.instance_name = 'Customized_Data_tw2_sampaaasdasds'
-        args.detour_rate_threshold = detour_rate_threshold_list
+        args.detour_rate_threshold = detour_rate
         main(args)
     ### 이런식으로 args 새로 받아온 다음, instance_name, detour_rate_threshold 들 지정해주고, 돌려도 됨.
 
