@@ -79,6 +79,7 @@ def node_permutation_constraint(permuted_nodes, node_origins, node_destinations,
         if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
         if x[1] not in node_origins: continue # 마지막은 무조건 지하철
         if x[-1] != -1 : continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
+        if x[-2] != 9 : continue
         for idx, i in enumerate(x):
             now_visited = x[:idx]
             should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]
@@ -113,7 +114,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
 
     for path_idx, now_node in enumerate(path[1:]):
         total_distance += node_distances[last_node][now_node]
-        arrival_time += elapsed_time + node_distances[last_node][now_node]
+        arrival_time += elapsed_time + 3* node_distances[last_node][now_node]
         elapsed_time = 0
         elapsed_time1 = 0
         if now_node in node_destination_dict: # 해당 정류장에서 내리겠다는 사람이 있어야 내림
@@ -135,6 +136,8 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
+                if now_node_customers['ready_time'] > arrival_time:
+                    return []
                 total_wait_costs += 3 * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
                 elapsed_time1 = 0
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
@@ -155,7 +158,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
 
 
         # 용량조건 and due_time 조건 and
-        if instance['vehicle_capacity'] < on_bus_demand and due_time > instance['depart_dest']['due_time']:
+        if instance['vehicle_capacity'] < on_bus_demand or due_time > instance['depart_dest']['due_time']:
             return []
         last_node = now_node
 
