@@ -141,7 +141,7 @@ def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
 
 def main_starter():
     instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
-    detour_rate_threshold=[0.4, 0.5, 0.6]
+    detour_rate_threshold_list=[0.4, 0.5, 0.6]
     ### Start 1st program
     args=get_args()
     args.instance_name = 'Customized_Data_7x7_OD_50,1to9'
@@ -154,11 +154,12 @@ def main_starter():
     args.detour_rate_threshold = 0.5
     main(args)
     
-    ### Start 3rd program
-    args=get_args()
-    args.instance_name = 'Customized_Data_tw2_sampaaasdasds'
-    args.detour_rate_threshold = 0.7
-    main(args)
+    ### For문 예시
+    for detour_rate in detour_rate_threshold_list:
+        args=get_args()
+        args.instance_name = 'Customized_Data_tw2_sampaaasdasds'
+        args.detour_rate_threshold = detour_rate_threshold_list
+        main(args)
     ### 이런식으로 args 새로 받아온 다음, instance_name, detour_rate_threshold 들 지정해주고, 돌려도 됨.
 
 
