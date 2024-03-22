@@ -6,7 +6,7 @@ from loguru import logger
 
 
 
-def new_path_find(sub_route, instance, instance_list, costs):
+def new_path_find(args, sub_route, instance, instance_list, costs):
     # 현재의 sub_route 로 받은 customer 들을 이용한 최단 경로루트 생성 및 cost 계산. 
     unit_cost, init_cost, wait_cost, delay_cost = costs # costs = [unit_cost, init_cost, wait_cost, delay_cost]
     sub_route_cost, sub_route_distance = 0, 0
@@ -54,7 +54,7 @@ def new_path_find(sub_route, instance, instance_list, costs):
 
     each_path_costs = []
     for fixed_path in filtered_fixed_paths:
-        each_path_costs.append(fixed_path_traveler(fixed_path, node_origin_dict, node_distances, costs, instance))
+        each_path_costs.append(fixed_path_traveler(args, fixed_path, node_origin_dict, node_distances, costs, instance))
     # each_path_costs = [path, total_distance, travel_time_costs, operating_costs, total_costs]
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = pumutation_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
@@ -97,7 +97,7 @@ def node_permutation_constraint(permuted_nodes, node_origins, node_destinations,
 
 
 
-def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance):
+def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, instance):
     # 주어진 filtered_fixed_paths 를 그대로 따라가면서 cost, elapsed_time, distances 게산
     unit_cost, init_cost, wait_cost, delay_cost = costs
     elapsed_time, arrival_time = 0, 0
@@ -131,7 +131,7 @@ def fixed_path_traveler(path, node_origin_dict,  node_distances, costs, instance
                     detour_rate == 0
                 else:
                     detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
-                if detour_rate > 0.4:
+                if detour_rate > args.detour_rate_threshold:
                     return[]
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작

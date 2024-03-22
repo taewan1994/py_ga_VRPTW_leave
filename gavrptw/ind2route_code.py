@@ -94,7 +94,7 @@ def get_fixed_route_result(sub_route, instance, instance_list, costs, is_odod):
 
     return fixed_final_route, fixed_sub_route_distance, fixed_sub_route_time_cost, fixed_sub_route_transport_cost
 
-def check_add_subroute(sub_route, instance, customer, instance_list, costs): # [10003, 20004],instance, 30005
+def check_add_subroute(args, sub_route, instance, customer, instance_list, costs): # [10003, 20004],instance, 30005
     # 현재의 subroute에 customer를 추가할 수 있는지 check코드 --> 현재의 customers 들로 99999 까지 최단경로로 한붓그리기가 가능해야함. 
     # 1. 가장 먼저 갈 수 있는 최초 방문 node 찾기 
     # 1.2. 이후 제약조건 만족하며 방문가능한 node 찾기
@@ -108,7 +108,7 @@ def check_add_subroute(sub_route, instance, customer, instance_list, costs): # [
     dist_matrix = instance['distance_matrix']
     
     
-    new_path = new_path_finder.new_path_find(sub_route + [customer], instance, instance_list, costs)
+    new_path = new_path_finder.new_path_find(args, sub_route + [customer], instance, instance_list, costs)
     if new_path : # [path, total_distance, travel_time_costs, operating_costs, total_costs]
         return True 
     else: 
@@ -123,7 +123,7 @@ def check_add_subroute(sub_route, instance, customer, instance_list, costs): # [
     
     
     
-def ind2route(individual, instance, instance_list, costs):
+def ind2route(args, individual, instance, instance_list, costs):
     route, vehicle_capacity, depart_due_time = [], instance['vehicle_capacity'], instance['depart_dest']['due_time']
     # Initialize a sub-route
     sub_route, disabled_customer, vehicle_load, arrival_time, elapsed_time, last_customer_id = [], [], 0, 0, 0, 0
@@ -133,7 +133,7 @@ def ind2route(individual, instance, instance_list, costs):
     # individual = [0,1,2,3,4,5]
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
-        if check_add_subroute(sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):
+        if check_add_subroute(args, sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):
             sub_route.append(individual[idx])
         #route 개수를 n개로 하고 싶으면 n-1 기입
         #elif len(route) < 1:

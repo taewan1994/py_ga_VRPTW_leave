@@ -35,22 +35,22 @@ def print_route(route, merge=False):
     if merge:
         logger.info(route_str)
 
-def multi_eval_vrptw(individual_list, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
+def multi_eval_vrptw(args, individual_list, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     output=[]
     for i in tqdm(individual_list, bar_format='{desc:<5.5}{percentage:3.0f}%|{bar:10}{r_bar}'):
-        output.append(eval_vrptw(i, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs))
+        output.append(eval_vrptw(i, args, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs))
     return output
 
     # return [eval_vrptw(i, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs) for i in individual_list]
-def eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
+def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0, instance_list=[], costs=[]):
     '''gavrptw.core.eval_vrptw(individual, instance, unit_cost=1.0, init_cost=0, wait_cost=0, delay_cost=0)'''
-    if isinstance(individual[0], list): return multi_eval_vrptw(individual, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs)
+    if isinstance(individual[0], list): return multi_eval_vrptw(args, individual, instance, unit_cost, init_cost, wait_cost, delay_cost, instance_list, costs)
     total_cost, total_distance = 0, 0
-    routes = ind2route(individual, instance, instance_list, costs)
+    routes = ind2route(args, individual, instance, instance_list, costs)
     max_vehicle = instance['max_vehicle_number']
     for sub_route in routes: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
 
-        temp = new_path_find(sub_route, instance, instance_list, costs)
+        temp = new_path_find(args, sub_route, instance, instance_list, costs)
         if temp:
             # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
             path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs = temp
@@ -116,7 +116,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     toolbox.register('individual', tools.initIterate, creator.Individual, toolbox.indexes)
     toolbox.register('population', tools.initRepeat, list, toolbox.individual)
     # Operator registering
-    toolbox.register('evaluate', eval_vrptw, instance=instance, unit_cost=unit_cost, init_cost=init_cost, wait_cost=wait_cost, delay_cost=delay_cost, instance_list= ind_list, costs=costs)
+    toolbox.register('evaluate', eval_vrptw, args=args, instance=instance, unit_cost=unit_cost, init_cost=init_cost, wait_cost=wait_cost, delay_cost=delay_cost, instance_list= ind_list, costs=costs)
     toolbox.register('select', tools.selRoulette)
     toolbox.register('mate', cx_partially_matched)
     toolbox.register('mutate', mut_inverse_indexes)
@@ -206,9 +206,9 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         fixed_total_cost = 0
         best_sub_paths = []
         sub_fare = 0
-        best_route = ind2route(best_ind, instance, ind_list, costs)
+        best_route = ind2route(args, best_ind, instance, ind_list, costs)
         for idx_best, best_sub_route in enumerate(best_route):
-            temp = new_path_find(best_sub_route, instance, ind_list, costs)
+            temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
             if temp:
                 # path, route_distance, route_travel_time_costs, route_operating_costs, route_costs, total_wait_costs, total_detoured_costs
                 path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
@@ -256,14 +256,14 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     Total_distance = 0
 
     fixed_total_cost=0
-    best_route = ind2route(best_ind, instance, ind_list, costs)
+    best_route = ind2route(args, best_ind, instance, ind_list, costs)
     best_sub_paths = []
     best_fixed_paths=[]
     logger.info(f'HJ Changed output logger.info\n')
     for idx_best, best_sub_route in enumerate(best_route):
         logger.info(f"\n")
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
-        temp = new_path_find(best_sub_route, instance, ind_list, costs)
+        temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
         path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10

@@ -26,6 +26,8 @@ def get_args():
     parser.add_argument('--init_cost', type=float, default=58291)
     parser.add_argument('--wait_cost', type=float, default=695.4)
     parser.add_argument('--delay_cost', type=float, default=537.5)
+    
+    parser.add_argument('--detour_rate_threshold', type=float, default=0.4)
 
     parser.add_argument('--ind_size', type=int, default=15)
     parser.add_argument('--pop_size', type=int, default=100)
@@ -37,6 +39,7 @@ def get_args():
 
     args = parser.parse_args()
     args.log_dir = os.path.join(args.home, args.log_dir, f"{args.time}_{args.mode}_{args.log_name}")
+    if args.debug : args.n_gen, args.pop_size = 1, 50
     makedirs(os.path.join(args.home, args.log_dir))
     makedirs(args.log_dir)
 
@@ -136,6 +139,32 @@ def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
         instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
     ind_size = len(ind_list) # customer_X 의 개수 전체
 
+def main_starter():
+    instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
+    detour_rate_threshold=[0.4, 0.5, 0.6]
+    ### Start 1st program
+    args=get_args()
+    args.instance_name = 'Customized_Data_7x7_OD_50,1to9'
+    args.detour_rate_threshold = 0.4
+    main(args)
+    
+    ### Start 2nd program
+    args=get_args()
+    args.instance_name = 'Customized_Data_tw2_sample_7x7_route_2_fixed'
+    args.detour_rate_threshold = 0.5
+    main(args)
+    
+    ### Start 3rd program
+    args=get_args()
+    args.instance_name = 'Customized_Data_tw2_sampaaasdasds'
+    args.detour_rate_threshold = 0.7
+    main(args)
+    ### 이런식으로 args 새로 받아온 다음, instance_name, detour_rate_threshold 들 지정해주고, 돌려도 됨.
+
+
+
+
+
 
 if __name__ == '__main__':
-    main()
+    main_starter()
