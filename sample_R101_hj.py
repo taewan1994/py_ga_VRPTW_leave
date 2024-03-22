@@ -38,6 +38,8 @@ def get_args():
     parser.add_argument('--export_csv', type=bool, default=True)
 
     args = parser.parse_args()
+
+    args.log_name = args.instance_name
     args.log_dir = os.path.join(args.home, args.log_dir, f"{args.time}_{args.mode}_{args.log_name}")
     if args.debug : args.n_gen, args.pop_size = 1, 50
     makedirs(os.path.join(args.home, args.log_dir))
@@ -146,22 +148,22 @@ def main_starter():
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_50,1to9'
-    args.detour_rate_threshold = detour_rate
-    main(args)
+        args.detour_rate_threshold = detour_rate
+        main(args)
     
     ### Start 2nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_100,1to9'
-    args.detour_rate_threshold = detour_rate
-    main(args)
+        args.detour_rate_threshold = detour_rate
+        main(args)
 
     ### Start 3nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_150,1to9'
-    args.detour_rate_threshold = detour_rate
-    main(args)
+        args.detour_rate_threshold = detour_rate
+        main(args)
 
     ### For문 예시
     # for detour_rate in detour_rate_threshold_list:
