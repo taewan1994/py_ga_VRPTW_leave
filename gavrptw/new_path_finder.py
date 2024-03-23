@@ -79,8 +79,9 @@ def node_permutation_constraint(permuted_nodes, node_origins, node_destinations,
         if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
         if x[1] not in node_origins: continue # 마지막은 무조건 지하철
         if x[-1] != -1 : continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
+        #이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9여야한다 이렇게 하고싶어)
         if x[-2] != 9 : continue
-        if x == 99: x[-3] = 99
+        if x == 10: x[-3] = 10
         for idx, i in enumerate(x):
             now_visited = x[:idx]
             should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]

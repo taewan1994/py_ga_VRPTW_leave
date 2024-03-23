@@ -147,21 +147,21 @@ def main_starter():
     ### Start 1st program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_50,1to9'
+        args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
         main(args)
     
     ### Start 2nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_100,1to9'
+        args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
         main(args)
 
     ### Start 3nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_150,1to9'
+        args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
         main(args)
 
