@@ -80,6 +80,7 @@ def node_permutation_constraint(permuted_nodes, node_origins, node_destinations,
         if x[1] not in node_origins: continue # 마지막은 무조건 지하철
         if x[-1] != -1 : continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
         if x[-2] != 9 : continue
+        if x == 99: x[-3] = 99
         for idx, i in enumerate(x):
             now_visited = x[:idx]
             should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]
@@ -158,7 +159,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
 
         # 용량조건 and due_time 조건 and
-        if instance['vehicle_capacity'] < on_bus_demand or due_time > instance['depart_dest']['due_time']:
+        if instance['vehicle_capacity'] < on_bus_demand or due_time > instance['depart_dest']['due_time'] or on_bus_demand < 0.8*instance['vehicle_capacity']:
             return []
         last_node = now_node
 
