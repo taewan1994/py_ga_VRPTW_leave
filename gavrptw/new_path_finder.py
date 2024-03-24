@@ -74,14 +74,29 @@ def node_permutation_constraint(permuted_nodes, node_origins, node_destinations,
     # 갔던곳은 다시가지말자 논의 OK
     return_list = []
     kidnap_break = True
+    # For Test
+    # permuted_nodes = [(0,1,3,4,9,7,10,-1),(0,9,10,3,1,-1),(0,1,3,10,9,-1)]
+    # node_origins = (1,3)
+    # node_destinations = (9,10)
     for x in permuted_nodes:
+        #For Test
         kidnap_break = True
         if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
         if x[1] not in node_origins: continue # 마지막은 무조건 지하철
         if x[-1] != -1 : continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
         #이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9여야한다 이렇게 하고싶어)
-        if x[-2] != 9 : continue
-        if x == 10: x[-3] = 10
+        # 9, 10 동시에 있는 경우
+        if 9 in x and 10 in x:
+            if x[-3] != 9 : continue
+        if 9 in x and 10 in x:
+            if x[-2] != 10 : continue
+        # 9만 있는 경우
+        elif 9 in x and 10 not in x:
+            if x[-2] != 9: continue
+        # 10만 있는 경우
+        elif 10 in x and 9 not in x:
+            if x[-2] != 10: continue
+        else: continue
         for idx, i in enumerate(x):
             now_visited = x[:idx]
             should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]
@@ -160,7 +175,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
 
         # 용량조건 and due_time 조건 and
-        if instance['vehicle_capacity'] < on_bus_demand or due_time > instance['depart_dest']['due_time'] or on_bus_demand < 0.8*instance['vehicle_capacity']:
+        if instance['vehicle_capacity'] < on_bus_demand or due_time > instance['depart_dest']['due_time'] :
             return []
         last_node = now_node
 
