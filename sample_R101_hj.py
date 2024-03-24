@@ -35,7 +35,7 @@ def get_args():
     parser.add_argument('--pop_size', type=int, default=100)
     parser.add_argument('--cx_pb', type=float, default=0.85)
     parser.add_argument('--mut_pb', type=float, default=0.01)
-    parser.add_argument('--n_gen', type=int, default=1)
+    parser.add_argument('--n_gen', type=int, default=50)
 
     parser.add_argument('--export_csv', type=bool, default=True)
 

@@ -82,7 +82,7 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
         #For Test
         kidnap_break = True
         if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
-        if x[1] not in node_origins: continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
+        #if x[1] not in node_origins: continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
         if x[-1] != -1 : continue # 마지막은 무조건 지하철
         # 이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9 여야한다 이렇게 하고싶어)
         # 9, 10 동시에 있는 경우
