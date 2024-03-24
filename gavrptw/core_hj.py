@@ -102,6 +102,13 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     instance = load_instance(json_file=json_file)
     if instance is None: return
     costs = [unit_cost, init_cost, wait_cost, delay_cost]
+
+    try:
+        del creator.Individual
+        del creator.FitnessMax
+    except Exception as e:
+        pass
+
     creator.create('FitnessMax', base.Fitness, weights=(1.0, ))
     creator.create('Individual', list, fitness=creator.FitnessMax)
     toolbox = base.Toolbox()
