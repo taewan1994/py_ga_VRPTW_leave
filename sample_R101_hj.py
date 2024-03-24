@@ -35,7 +35,7 @@ def get_args():
     parser.add_argument('--pop_size', type=int, default=100)
     parser.add_argument('--cx_pb', type=float, default=0.85)
     parser.add_argument('--mut_pb', type=float, default=0.01)
-    parser.add_argument('--n_gen', type=int, default=50)
+    parser.add_argument('--n_gen', type=int, default=1)
 
     parser.add_argument('--export_csv', type=bool, default=True)
 
@@ -148,11 +148,18 @@ def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
 
 def main_starter():
     # instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
-    detour_rate_threshold_list=[0.2, 0.4, 0.6]
+    detour_rate_threshold_list=[0.2, 0.4, 0.6, 0.8]
     ### Start 1st program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=25'
+        args.detour_rate_threshold = detour_rate
+        args.final_destination_list=[-1, 9, 10]
+        main(args)
+
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=50'
         args.detour_rate_threshold = detour_rate
         args.final_destination_list=[-1, 9, 10]
         main(args)
@@ -162,13 +169,30 @@ def main_starter():
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
+        args.final_destination_list = [-1, 9, 10]
         main(args)
+
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=50'
+        args.detour_rate_threshold = detour_rate
+        args.final_destination_list = [-1, 9, 10]
+        main(args)
+
 
     ### Start 3nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
+        args.final_destination_list = [-1, 9, 10]
+        main(args)
+
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=25'
+        args.detour_rate_threshold = detour_rate
+        args.final_destination_list = [-1, 9, 10]
         main(args)
 
     ### For문 예시
