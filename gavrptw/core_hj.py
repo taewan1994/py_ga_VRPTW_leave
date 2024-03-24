@@ -136,6 +136,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     n_cpu = os.cpu_count() // 2
     while len(pop) % n_cpu != 0:
         n_cpu -=1
+    if args.debug: n_cpu = 1
 
     with multiprocessing.Pool(n_cpu) as pool:
         slicing_length = len(pop)//n_cpu

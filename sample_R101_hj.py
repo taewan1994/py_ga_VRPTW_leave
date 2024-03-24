@@ -27,6 +27,8 @@ def get_args():
     parser.add_argument('--wait_cost', type=float, default=695.4)
     parser.add_argument('--delay_cost', type=float, default=537.5)
     
+    parser.add_argument('--final_destination_list', type=list, default=[-1,])
+    
     parser.add_argument('--detour_rate_threshold', type=float, default=0.4)
 
     parser.add_argument('--ind_size', type=int, default=15)
@@ -38,13 +40,15 @@ def get_args():
     parser.add_argument('--export_csv', type=bool, default=True)
 
     args = parser.parse_args()
+    return args
 
-    args.log_name = args.instance_name
-    args.log_dir = os.path.join(args.home, args.log_dir, f"{args.time}_{args.mode}_{args.log_name}")
-    if args.debug : args.n_gen, args.pop_size = 1, 50
+def args_setting(args):
+
+    args.log_dir = os.path.join(args.home, args.log_dir, f"{args.time}_{args.mode[0].upper()}_{args.instance_name}_{args.detour_rate_threshold}")
     makedirs(os.path.join(args.home, args.log_dir))
     makedirs(args.log_dir)
 
+    if args.debug : args.n_gen, args.pop_size = 1, 50
     return args
 
 def makedirs(path):
@@ -77,6 +81,7 @@ def main(args = None):
     '''main()'''
     if args: pass 
     else: args = get_args()
+    args = args_setting(args)
     logger = initLogging(args)
     random.seed(64)
 
@@ -149,37 +154,20 @@ def main_starter():
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
+        args.final_destination_list=[-1, 9, 10]
         main(args)
-
-    for detour_rate in detour_rate_threshold_list:
-        args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=50'
-        args.detour_rate_threshold = detour_rate
-        main(args)
-#
-    #### Start 2nd program
+    
+    ### Start 2nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=25'
         args.detour_rate_threshold = detour_rate
         main(args)
-#
-    for detour_rate in detour_rate_threshold_list:
-        args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=50'
-        args.detour_rate_threshold = detour_rate
-        main(args)
-#
-    #### Start 3nd program
+
+    ### Start 3nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
         args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=25'
-        args.detour_rate_threshold = detour_rate
-        main(args)
-#
-    for detour_rate in detour_rate_threshold_list:
-        args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=50'
         args.detour_rate_threshold = detour_rate
         main(args)
 

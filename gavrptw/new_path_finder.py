@@ -48,7 +48,7 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     # permutation_nodes = list(node_origins) + node_destinations_permut
     permutation_nodes = list(all_nodes)
     permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
-    filtered_fixed_paths = node_permutation_constraint(permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict)
+    filtered_fixed_paths = node_permutation_constraint(args, permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict)
     # filtered_fixed_paths = list(set(filter(lambda x: x[0] == 0 and x[1] in node_origins and x[-1] == -1 , permutations(permutation_nodes, len(permutation_nodes)))))
     # node 간 거리를 통한 제약조건 ,
 
@@ -69,7 +69,7 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
         return False
 
 
-def node_permutation_constraint(permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict):
+def node_permutation_constraint(args, permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict):
     # node 간 거리를 통한 제약조건 ,
     # 갔던곳은 다시가지말자 논의 OK
     return_list = []
@@ -82,22 +82,24 @@ def node_permutation_constraint(permuted_nodes, node_origins, node_destinations,
         #For Test
         kidnap_break = True
         if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
-        if x[1] not in node_origins: continue # 마지막은 무조건 지하철
-        if x[-1] != -1 : continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
-        #이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9여야한다 이렇게 하고싶어)
+        if x[1] not in node_origins: continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
+        if x[-1] != -1 : continue # 마지막은 무조건 지하철
+        # 이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9 여야한다 이렇게 하고싶어)
         # 9, 10 동시에 있는 경우
-        if 9 in x and 10 in x:
-            if x[-3] != 9 : continue
-        if 9 in x and 10 in x:
-            if x[-2] != 10 : continue
-        # 9만 있는 경우
-        elif 9 in x and 10 not in x:
-            if x[-2] != 9: continue
-        # 10만 있는 경우
-        elif 10 in x and 9 not in x:
-            if x[-2] != 10: continue
-        else: continue
-        for idx, i in enumerate(x):
+        last_nodes = x[-len(args.final_destination_list):]
+        if set(args.final_destination_list) != set(last_nodes): continue
+        # if 9 in x and 10 in x:
+        #     if x[-3] != 9 : continue
+        # if 9 in x and 10 in x:
+        #     if x[-2] != 10 : continue
+        # # 9만 있는 경우
+        # elif 9 in x and 10 not in x:
+        #     if x[-2] != 9: continue
+        # # 10만 있는 경우
+        # elif 10 in x and 9 not in x:
+        #     if x[-2] != 10: continue
+        # else: continue
+        for idx, i in enumerate(x): # 한번 방문했던곳을 다시 방문하는지 check 하고 거르는 코드 
             now_visited = x[:idx]
             should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]
             if list(filter(lambda x: x not in now_visited, should_visited_nodes)):
