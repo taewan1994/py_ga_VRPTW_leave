@@ -86,7 +86,8 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
         if x[-1] != -1 : continue # 마지막은 무조건 지하철
         # 이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9 여야한다 이렇게 하고싶어)
         # 9, 10 동시에 있는 경우
-        in_x_final_dest_nodes = list(filter(lambda f_node: f_node in x, set(args.final_destination_list))) # x 안에 들어있는 녀석들로만 세팅 변경 
+        in_x_final_dest_nodes = set(x) & set(args.final_destination_list) # x 안에 들어있는 녀석들로만 세팅 변경
+        # in_x_final_dest_nodes = list(filter(lambda f_node: f_node in x, set(args.final_destination_list)))
         last_nodes = x[-len(in_x_final_dest_nodes):]
         if set(in_x_final_dest_nodes) != set(last_nodes): continue
         
@@ -140,24 +141,26 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
         elapsed_time1 = 0
         if now_node in node_destination_dict: # 해당 정류장에서 내리겠다는 사람이 있어야 내림
             for now_node_customers in node_destination_dict[now_node]: # 내리기 시작
-                on_bus_demand -= now_node_customers['demand']
+                # on_bus_demand -= now_node_customers['demand']
                 # 내가 direct로 가는것보다 돌아감으로 인해 발생하는 costs
                 arrival_time - now_node_customers['direct_dest_arrival_time']
-                #total_detoured_costs += now_node_customers['demand'] * 3* delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
+                total_detoured_costs += now_node_customers['demand'] * delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
                 pick_up = now_node_customers['origin']
                 drop_off = now_node_customers['destination']
                 # direct_distance = node_distances[pick_up][drop_off]
                 # detour_distance = total_distance - node_distances[]
-                if now_node_customers['direct_distance'] == 0:
-                    detour_rate == 0
-                else:
-                    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
-                if detour_rate > args.detour_rate_threshold:
-                    return[]
+
+                # Detour 적용
+                #if now_node_customers['direct_distance'] == 0:
+                #    detour_rate == 0
+                #else:
+                #    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
+                #if detour_rate > args.detour_rate_threshold:
+                #    return[]
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
-                if now_node_customers['ready_time'] > arrival_time:
+                if now_node_customers['ready_time'] * 0.9 > arrival_time:
                     return []
                 total_wait_costs += 3 * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
                 elapsed_time1 = 0
@@ -191,7 +194,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     total_costs = travel_time_costs + operating_costs # 찐막 cost
 
 
-    return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs]
+    return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand]
 
 
 

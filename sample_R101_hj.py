@@ -22,10 +22,10 @@ def get_args():
     parser.add_argument('--mode', type=str, default='dynamic', choices=['dynamic','fixed'])
     parser.add_argument('--log_name', type=str, default='veh1, cap50, detour0.4-0.6')
     parser.add_argument('--instance_name', type=str, default='Customized_Data_7x7_OD_50,1to9')
-    parser.add_argument('--unit_cost', type=float, default=428)
+    parser.add_argument('--unit_cost', type=float, default=2817)
     parser.add_argument('--init_cost', type=float, default=58291)
-    parser.add_argument('--wait_cost', type=float, default=695.4)
-    parser.add_argument('--delay_cost', type=float, default=537.5)
+    parser.add_argument('--wait_cost', type=float, default=233.7)
+    parser.add_argument('--delay_cost', type=float, default=180.7)
     
     parser.add_argument('--final_destination_list', type=list, default=[-1,])
     
@@ -148,18 +148,27 @@ def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
 
 def main_starter():
     # instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
-    detour_rate_threshold_list=[0.2, 0.4, 0.6, 0.8]
+    #detour_rate_threshold_list=[0.2, 0.4, 0.6, 0.8]
+    detour_rate_threshold_list = [1.0]
+
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_cap20,OD25,Detour_x'
+        args.detour_rate_threshold = detour_rate
+        args.final_destination_list = [-1, 9, 10]
+        main(args)
+
     ### Start 1st program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=25'
+        args.instance_name = 'Customized_Data_cap40,OD25,Detour_x'
         args.detour_rate_threshold = detour_rate
         args.final_destination_list=[-1, 9, 10]
         main(args)
 
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_50,1to9,cap=50'
+        args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
         args.detour_rate_threshold = detour_rate
         args.final_destination_list=[-1, 9, 10]
         main(args)
@@ -167,14 +176,14 @@ def main_starter():
     ### Start 2nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=25'
+        args.instance_name = 'Customized_Data_cap40,OD50,Detour_x'
         args.detour_rate_threshold = detour_rate
         args.final_destination_list = [-1, 9, 10]
         main(args)
 
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_100,1to9,cap=50'
+        args.instance_name = 'Customized_Data_cap20,OD75,Detour_x'
         args.detour_rate_threshold = detour_rate
         args.final_destination_list = [-1, 9, 10]
         main(args)
@@ -183,17 +192,17 @@ def main_starter():
     ### Start 3nd program
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=25'
+        args.instance_name = 'Customized_Data_cap40,OD75,Detour_x'
         args.detour_rate_threshold = detour_rate
         args.final_destination_list = [-1, 9, 10]
         main(args)
 
-    for detour_rate in detour_rate_threshold_list:
-        args = get_args()
-        args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=25'
-        args.detour_rate_threshold = detour_rate
-        args.final_destination_list = [-1, 9, 10]
-        main(args)
+    #for detour_rate in detour_rate_threshold_list:
+    #    args = get_args()
+    #    args.instance_name = 'Customized_Data_7x7_OD_150,1to9,cap=50'
+    #    args.detour_rate_threshold = detour_rate
+    #    args.final_destination_list = [-1, 9, 10]
+    #    main(args)
 
     ### For문 예시
     # for detour_rate in detour_rate_threshold_list:

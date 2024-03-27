@@ -53,7 +53,7 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
         temp = new_path_find(args, sub_route, instance, instance_list, costs)
         if temp:
             # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
-            path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs = temp
+            path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand = temp
 
         # Update total cost
         total_cost = total_cost + sub_route_costs
@@ -61,7 +61,9 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
     # 차량 수에 따른 패널티 부과
         total_cost = total_cost
 
-    fitness = 1.0 / total_cost
+    if on_bus_demand < instance['vehicle_capacity']*0.8:
+        fitness = 1.0 / total_cost * 0.001
+    else: fitness = 1.0 / total_cost
     #fitness = 1.0 / total_distance
     return (fitness, )
 
@@ -219,7 +221,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
             temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
             if temp:
                 # path, route_distance, route_travel_time_costs, route_operating_costs, route_costs, total_wait_costs, total_detoured_costs
-                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
+                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
                 total_cost = total_cost + sub_route_costs
                 best_sub_paths.append(path)
                 logger.info(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
@@ -272,7 +274,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"\n")
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
         temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
-        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs = temp
+        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
         # Update total cost

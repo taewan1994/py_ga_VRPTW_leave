@@ -1,0 +1,414 @@
+{
+    "customer_1000099999": {
+        "coordinates": {
+            "x": 8.0,
+            "y": 8.0
+        },
+        "demand": 0,
+        "destination": 99999,
+        "due_time": 100.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "customer_100010": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 6,
+        "destination": 10,
+        "due_time": 15.0,
+        "ready_time": 0.0,
+        "service_time": 0.3
+    },
+    "customer_10009": {
+        "coordinates": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "demand": 4,
+        "destination": 9,
+        "due_time": 15.0,
+        "ready_time": 0.0,
+        "service_time": 0.2
+    },
+    "customer_100099999": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 1.0
+        },
+        "demand": 4,
+        "destination": 99999,
+        "due_time": 15.0,
+        "ready_time": 0.0,
+        "service_time": 0.2
+    },
+    "customer_20009": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 2,
+        "destination": 9,
+        "due_time": 15.0,
+        "ready_time": 0.0,
+        "service_time": 0.1
+    },
+    "customer_200099999": {
+        "coordinates": {
+            "x": 1.0,
+            "y": 3.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 16.0,
+        "ready_time": 1.0,
+        "service_time": 0.1
+    },
+    "customer_300010": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 10,
+        "due_time": 17.0,
+        "ready_time": 2.0,
+        "service_time": 0.15
+    },
+    "customer_30009": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 1,
+        "destination": 9,
+        "due_time": 15.0,
+        "ready_time": 0.0,
+        "service_time": 0.05
+    },
+    "customer_300099999": {
+        "coordinates": {
+            "x": 4.0,
+            "y": 2.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 16.0,
+        "ready_time": 1.0,
+        "service_time": 0.1
+    },
+    "customer_40009": {
+        "coordinates": {
+            "x": 3.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 9,
+        "due_time": 23.0,
+        "ready_time": 8.0,
+        "service_time": 0.15
+    },
+    "customer_400099999": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 25.0,
+        "ready_time": 10.0,
+        "service_time": 0.1
+    },
+    "customer_50009": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 1,
+        "destination": 9,
+        "due_time": 23.0,
+        "ready_time": 8.0,
+        "service_time": 0.05
+    },
+    "customer_500099999": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 23.0,
+        "ready_time": 8.0,
+        "service_time": 0.1
+    },
+    "customer_60009": {
+        "coordinates": {
+            "x": 6.0,
+            "y": 4.0
+        },
+        "demand": 1,
+        "destination": 9,
+        "due_time": 25.0,
+        "ready_time": 10.0,
+        "service_time": 0.05
+    },
+    "customer_600099999": {
+        "coordinates": {
+            "x": 6.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 25.0,
+        "ready_time": 10.0,
+        "service_time": 0.1
+    },
+    "customer_70009": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 3,
+        "destination": 9,
+        "due_time": 24.0,
+        "ready_time": 9.0,
+        "service_time": 0.15
+    },
+    "customer_800010": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 3,
+        "destination": 10,
+        "due_time": 30.0,
+        "ready_time": 15.0,
+        "service_time": 0.15
+    },
+    "customer_80009": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 3,
+        "destination": 9,
+        "due_time": 25.0,
+        "ready_time": 10.0,
+        "service_time": 0.15
+    },
+    "customer_800099999": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 27.0,
+        "ready_time": 12.0,
+        "service_time": 0.15
+    },
+    "customer_900010": {
+        "coordinates": {
+            "x": 8.0,
+            "y": 8.0
+        },
+        "demand": 0,
+        "destination": 10,
+        "due_time": 100.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "customer_900099999": {
+        "coordinates": {
+            "x": 8.0,
+            "y": 8.0
+        },
+        "demand": 0,
+        "destination": 99999,
+        "due_time": 100.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "depart_dest": {
+        "coordinates": {
+            "x": 8.0,
+            "y": 8.0
+        },
+        "demand": 0,
+        "destination": 99999,
+        "due_time": 100.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "depart_origin": {
+        "coordinates": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "demand": 0,
+        "destination": 9,
+        "due_time": 30.0,
+        "ready_time": 0.0,
+        "service_time": 0.0
+    },
+    "distance_matrix": [
+        [
+            0,
+            0,
+            0.6,
+            0.7,
+            3.1,
+            2.9,
+            5.5,
+            3.9,
+            5.7,
+            6.2,
+            6.2,
+            6.2
+        ],
+        [
+            0,
+            0,
+            0.6,
+            0.7,
+            3.1,
+            2.9,
+            5.5,
+            3.9,
+            5.7,
+            6.2,
+            6.2,
+            6.2
+        ],
+        [
+            0.6,
+            0.6,
+            0,
+            0.8,
+            1.7,
+            2.4,
+            3.7,
+            2.6,
+            3.8,
+            5.2,
+            5.2,
+            5.2
+        ],
+        [
+            0.7,
+            0.7,
+            0.8,
+            0,
+            2.2,
+            2.5,
+            4.6,
+            3.1,
+            4.2,
+            5.3,
+            5.3,
+            5.3
+        ],
+        [
+            3.1,
+            3.1,
+            1.7,
+            2.2,
+            0,
+            2.1,
+            2.7,
+            1.1,
+            2.4,
+            4.3,
+            4.3,
+            4.3
+        ],
+        [
+            2.9,
+            2.9,
+            2.4,
+            2.5,
+            2.1,
+            0,
+            1.3,
+            2.6,
+            2.2,
+            3,
+            3,
+            3
+        ],
+        [
+            5.5,
+            5.5,
+            3.7,
+            4.6,
+            2.7,
+            1.3,
+            0,
+            3.6,
+            1.6,
+            1.6,
+            1.6,
+            1.6
+        ],
+        [
+            3.9,
+            3.9,
+            2.6,
+            3.1,
+            1.1,
+            2.6,
+            3.6,
+            0,
+            1.3,
+            2.8,
+            2.8,
+            2.8
+        ],
+        [
+            5.7,
+            5.7,
+            3.8,
+            4.2,
+            2.4,
+            2.2,
+            1.6,
+            1.3,
+            0,
+            1.4,
+            1.4,
+            1.4
+        ],
+        [
+            6.2,
+            6.2,
+            5.2,
+            5.3,
+            4.3,
+            3,
+            1.6,
+            2.8,
+            1.4,
+            0,
+            0,
+            0
+        ],
+        [
+            6.2,
+            6.2,
+            5.2,
+            5.3,
+            4.3,
+            3,
+            1.6,
+            2.8,
+            1.4,
+            0,
+            0,
+            0
+        ]
+    ],
+    "instance_name": "Customized_Data_cap20,OD50,Detour_x",
+    "max_vehicle_number": 10,
+    "vehicle_capacity": 40.0
+}
