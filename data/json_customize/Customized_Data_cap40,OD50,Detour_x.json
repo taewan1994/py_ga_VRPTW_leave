@@ -226,7 +226,7 @@
         },
         "demand": 0,
         "destination": 99999,
-        "due_time": 100.0,
+        "due_time": 31.0,
         "ready_time": 0.0,
         "service_time": 0.0
     },
@@ -237,7 +237,7 @@
         },
         "demand": 0,
         "destination": 99999,
-        "due_time": 100.0,
+        "due_time": 31.0,
         "ready_time": 0.0,
         "service_time": 0.0
     },

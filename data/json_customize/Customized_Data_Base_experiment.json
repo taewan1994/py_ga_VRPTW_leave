@@ -153,6 +153,17 @@
         "ready_time": 15.0,
         "service_time": 0.1
     },
+    "customer_600099999": {
+        "coordinates": {
+            "x": 6.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 25.0,
+        "ready_time": 15.0,
+        "service_time": 0.1
+    },
     "customer_70009": {
         "coordinates": {
             "x": 7.0,
@@ -378,6 +389,20 @@
             1.4,
             1.4,
             1.4
+        ],
+        [
+            6.2,
+            6.2,
+            5.2,
+            5.3,
+            4.3,
+            3,
+            1.6,
+            2.8,
+            1.4,
+            0,
+            0,
+            0
         ],
         [
             6.2,
