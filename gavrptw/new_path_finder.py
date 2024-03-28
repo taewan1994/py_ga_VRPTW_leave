@@ -48,7 +48,9 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     # permutation_nodes = list(node_origins) + node_destinations_permut
     permutation_nodes = list(all_nodes)
     permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
+    print(len(permuted_nodes))
     filtered_fixed_paths = node_permutation_constraint(args, permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict)
+    del permuted_nodes
     # filtered_fixed_paths = list(set(filter(lambda x: x[0] == 0 and x[1] in node_origins and x[-1] == -1 , permutations(permutation_nodes, len(permutation_nodes)))))
     # node 간 거리를 통한 제약조건 ,
 
