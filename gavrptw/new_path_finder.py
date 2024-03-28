@@ -138,6 +138,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
         total_distance += node_distances[last_node][now_node]
         arrival_time += elapsed_time + 3* node_distances[last_node][now_node]
         elapsed_time = 0
+
         elapsed_time1 = 0
         if now_node in node_destination_dict: # 해당 정류장에서 내리겠다는 사람이 있어야 내림
             for now_node_customers in node_destination_dict[now_node]: # 내리기 시작
@@ -159,6 +160,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 #    return[]
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
+                #due_time = 0
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
                 if now_node_customers['ready_time'] * 0.9 > arrival_time:
                     return []
@@ -167,8 +169,9 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
                     elapsed_time1 += now_node_customers1['service_time']
                 on_bus_demand += now_node_customers['demand']
-                elapsed_time += now_node_customers['service_time']
-                due_time += arrival_time + elapsed_time
+                elapsed_time = now_node_customers['service_time']
+                due_time = arrival_time + elapsed_time
+
                 fare += 1450 * now_node_customers['demand']
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
@@ -182,7 +185,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
 
         # 용량조건 and due_time 조건 and
-        if instance['vehicle_capacity'] < on_bus_demand or due_time > instance['depart_dest']['due_time'] :
+        if instance['vehicle_capacity'] < on_bus_demand or node_distances[now_node][-1] + due_time > instance['depart_dest']['due_time'] :
             return []
         last_node = now_node
 
