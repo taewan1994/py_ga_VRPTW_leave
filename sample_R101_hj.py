@@ -28,6 +28,8 @@ def get_args():
     parser.add_argument('--delay_cost', type=float, default=180.7)
     
     parser.add_argument('--final_destination_list', type=list, default=[-1,])
+    parser.add_argument('--first_list', type=list, default=[0,])
+
     
     parser.add_argument('--detour_rate_threshold', type=float, default=1)
 
@@ -156,6 +158,7 @@ def main_starter():
         args.instance_name = 'Customized_Data_Base_experiment'
         #args.detour_rate_threshold = detour_rate
         args.final_destination_list = [-1, 9, 10]
+        args.first_list = [0,1, 2, 3]
         main(args)
 
     ### Start 1st program

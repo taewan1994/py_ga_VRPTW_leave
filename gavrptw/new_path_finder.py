@@ -93,6 +93,9 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
         last_nodes = x[-len(in_x_final_dest_nodes):]
         if set(in_x_final_dest_nodes) != set(last_nodes): continue
 
+        in_x_first_nodes = set(x) & set(args.first_list)
+        fist_nodes = x[:len(in_x_first_nodes)]
+        if set(in_x_first_nodes) != set(fist_nodes):continue
 
         # if 9 in x and 10 in x:
         #     if x[-3] != 9 : continue
