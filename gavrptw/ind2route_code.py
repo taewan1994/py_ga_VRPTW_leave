@@ -130,7 +130,7 @@ def ind2route(args, individual, instance, instance_list, costs):
     dist_matrix = instance['distance_matrix']
     idx = 0
     # For test
-    individual = [11,2,16,13,3,15,20,14,10,12,4,1,9,7,19,17,8,5,6,18,0]
+    #individual = [11,2,16,13,3,15,20,14,10,12,4,1,9,7,19,17,8,5,6,18,0]
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
         if check_add_subroute(args, sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):

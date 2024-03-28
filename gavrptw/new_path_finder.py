@@ -84,13 +84,16 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
         if x[0] != 0 : continue # 첫번째는 무조건 버스차고지
         #if x[1] not in node_origins: continue # 차고지에서 나와 처음으로 방문하는 node는 origin중 하나여야함
         if x[-1] != -1 : continue # 마지막은 무조건 지하철
+        if 1 in x:
+            if x[1] != 1 : continue
         # 이거 해결 못하겠어: (만약 x 안에 9가 있으면 x[-2]=9 여야한다 이렇게 하고싶어)
         # 9, 10 동시에 있는 경우
         in_x_final_dest_nodes = set(x) & set(args.final_destination_list) # x 안에 들어있는 녀석들로만 세팅 변경
         # in_x_final_dest_nodes = list(filter(lambda f_node: f_node in x, set(args.final_destination_list)))
         last_nodes = x[-len(in_x_final_dest_nodes):]
         if set(in_x_final_dest_nodes) != set(last_nodes): continue
-        
+
+
         # if 9 in x and 10 in x:
         #     if x[-3] != 9 : continue
         # if 9 in x and 10 in x:
@@ -185,9 +188,14 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
 
         # 용량조건 and due_time 조건 and
-        if instance['vehicle_capacity'] < on_bus_demand or node_distances[now_node][-1] + due_time > instance['depart_dest']['due_time'] :
+        # if instance['vehicle_capacity'] < on_bus_demand or node_distances[now_node][-1] + due_time > instance['depart_dest']['due_time'] :
+
+        if instance['vehicle_capacity'] > on_bus_demand:
+            if node_distances[now_node][-1] + due_time < instance['depart_dest']['due_time'] : last_node = now_node
+            else: return []
+        else:
             return []
-        last_node = now_node
+
 
     # total_costs = total_wait_costs + total_detoured_costs # 기다림시간비용 + 우회시간비용
     travel_time_costs = total_wait_costs + total_detoured_costs # 사람 travel cost

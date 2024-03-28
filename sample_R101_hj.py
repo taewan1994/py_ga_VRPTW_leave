@@ -31,8 +31,8 @@ def get_args():
     
     parser.add_argument('--detour_rate_threshold', type=float, default=1)
 
-    parser.add_argument('--ind_size', type=int, default=5)
-    parser.add_argument('--pop_size', type=int, default=40)
+    parser.add_argument('--ind_size', type=int, default=15)
+    parser.add_argument('--pop_size', type=int, default=100)
     parser.add_argument('--cx_pb', type=float, default=0.85)
     parser.add_argument('--mut_pb', type=float, default=0.01)
     parser.add_argument('--n_gen', type=int, default=50)
@@ -153,7 +153,7 @@ def main_starter():
 
     for detour_rate in detour_rate_threshold_list:
         args = get_args()
-        args.instance_name = 'Customized_Data_cap20,OD25,Detour_x'
+        args.instance_name = 'Customized_Data_Base_experiment'
         #args.detour_rate_threshold = detour_rate
         args.final_destination_list = [-1, 9, 10]
         main(args)
