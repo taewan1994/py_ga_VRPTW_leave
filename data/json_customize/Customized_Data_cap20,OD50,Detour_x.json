@@ -169,8 +169,19 @@
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 3,
+        "demand": 2,
         "destination": 9,
+        "due_time": 27.0,
+        "ready_time": 12.0,
+        "service_time": 0.1
+    },
+    "customer_700099999": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 3,
+        "destination": 99999,
         "due_time": 24.0,
         "ready_time": 9.0,
         "service_time": 0.15
