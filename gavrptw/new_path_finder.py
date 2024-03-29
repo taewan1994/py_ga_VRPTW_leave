@@ -46,10 +46,23 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     # now_node=0 # 초기 출발은 0 에서 시작
     # node_destinations_permut = list(filter(lambda x: x!= -1, node_destinations_permut)) + [-1]
     # permutation_nodes = list(node_origins) + node_destinations_permut
-    permutation_nodes = list(all_nodes)
-    permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
-    # print(len(permuted_nodes))
+    all_nodes.discard(0)
+    all_nodes.discard(-1)
+    if 1 in all_nodes:
+        all_nodes.discard(1)
+        permutation_nodes = list(all_nodes)
+        permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
+        # print(len(permuted_nodes))
+
+        for i in range(len(permuted_nodes)):
+            permuted_nodes[i] = (0,1) + permuted_nodes[i] + (-1,)
+    else:
+        permutation_nodes = list(all_nodes)
+        permuted_nodes = list(permutations(permutation_nodes, len(permutation_nodes)))
+        for i in range(len(permuted_nodes)):
+            permuted_nodes[i] = (0,) + permuted_nodes[i] + (-1,)
     filtered_fixed_paths = node_permutation_constraint(args, permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict)
+    #print(len(permuted_nodes))
     del permuted_nodes
     # filtered_fixed_paths = list(set(filter(lambda x: x[0] == 0 and x[1] in node_origins and x[-1] == -1 , permutations(permutation_nodes, len(permutation_nodes)))))
     # node 간 거리를 통한 제약조건 ,
@@ -123,6 +136,7 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
 
 
     return return_list
+    print(return_list)
 
 
 
@@ -160,19 +174,19 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 # detour_distance = total_distance - node_distances[]
 
                 # Detour 적용
-                #if now_node_customers['direct_distance'] == 0:
-                #    detour_rate == 0
-                #else:
-                #    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
-                #if detour_rate > args.detour_rate_threshold:
-                #    return[]
+                if now_node_customers['direct_distance'] == 0:
+                    detour_rate == 0
+                else:
+                    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
+                if detour_rate > args.detour_rate_threshold:
+                    return[]
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 #due_time = 0
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
                 if now_node_customers['ready_time'] * 0.9 > arrival_time:
                     return []
-                total_wait_costs += 3 * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
+                total_wait_costs += now_node_customers['demand'] * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
                 elapsed_time1 = 0
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
                     elapsed_time1 += now_node_customers1['service_time']
@@ -186,7 +200,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
                 temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1 + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
                 node_destination_dict[now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1].append(temp_customer)
-                #temp_customer['pick_up_distance'] = node_distances[last_node][now_node]
+                temp_customer['pick_up_distance'] = node_distances[last_node][now_node]
                 temp_customer['pick_up_distance'] = total_distance
                 temp_customer['direct_distance'] =  node_distances[now_node_customers['origin']][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
 
