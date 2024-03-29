@@ -77,8 +77,8 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
 
 
     if live_paths:
-        sorted_each_path_costs = sorted( live_paths , key=lambda x : x[1])  # Distance 기반 최소
-        # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
+        # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[1])  # Distance 기반 최소
+        sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
         return sorted_each_path_costs[0] # [path, total_distance, travel_time_costs, operating_costs, total_costs]
     else:
         return False

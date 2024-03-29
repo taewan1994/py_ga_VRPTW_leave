@@ -154,40 +154,57 @@ def main_starter():
     #detour_rate_threshold_list = [1.0]
 
 
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap20,OD25,Detour_x'
-    #args.detour_rate_threshold = detour_rate
-    args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0,1, 2, 3]
-    main(args)
+    # args = get_args()
+    # args.instance_name = 'Customized_Data_cap20,OD25,Detour_x'
+    # #args.detour_rate_threshold = detour_rate
+    # args.final_destination_list = [-1, 9, 10]
+    # args.first_list = [0,1, 2, 3]
+    # main(args)
+    #
+    # args = get_args()
+    # args.instance_name = 'Customized_Data_cap40,OD25,Detour_x'
+    # # args.detour_rate_threshold = detour_rate
+    # args.final_destination_list = [-1, 9, 10]
+    # args.first_list = [0, 1, 2, 3]
+    # main(args)
 
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap40,OD25,Detour_x'
-    # args.detour_rate_threshold = detour_rate
-    args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0, 1, 2, 3]
-    main(args)
+    # args = get_args()
+    # args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
+    # # args.detour_rate_threshold = detour_rate
+    # args.final_destination_list = [-1, 9, 10]
+    # args.first_list = [0, 1, 2, 3]
+    # main(args)
+    #
+    # args = get_args()
+    # args.instance_name = 'Customized_Data_cap40,OD50,Detour_x'
+    # # args.detour_rate_threshold = detour_rate
+    # args.final_destination_list = [-1, 9, 10]
+    # args.first_list = [0, 1, 2, 3]
+    # main(args)
+    #
+    # args = get_args()
+    # args.instance_name = 'Customized_Data_cap20,OD75,Detour_x'
+    # # args.detour_rate_threshold = detour_rate
+    # args.final_destination_list = [-1, 9, 10]
+    # args.first_list = [0, 1, 2, 3]
+    # main(args)
+    #
+    # args = get_args()
+    # args.instance_name = 'Customized_Data_cap40,OD75,Detour_x'
+    # # args.detour_rate_threshold = detour_rate
+    # args.final_destination_list = [-1, 9, 10]
+    # args.first_list = [0, 1, 2, 3]
+    # main(args)
+    #
+    # for detour_rate in detour_rate_threshold_list:
+    #     args = get_args()
+    #     args.instance_name = 'Customized_Data_cap40,OD50,Detour_x'
+    #     args.detour_rate_threshold = detour_rate
+    #     args.final_destination_list = [-1, 9, 10]
+    #     args.first_list = [0,1, 2, 3]
+    #     main(args)
 
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
-    # args.detour_rate_threshold = detour_rate
-    args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0, 1, 2, 3]
-    main(args)
-
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap40,OD50,Detour_x'
-    # args.detour_rate_threshold = detour_rate
-    args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0, 1, 2, 3]
-    main(args)
-
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap20,OD75,Detour_x'
-    # args.detour_rate_threshold = detour_rate
-    args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0, 1, 2, 3]
-    main(args)
+    ### Start 1st program
 
     args = get_args()
     args.instance_name = 'Customized_Data_cap40,OD75,Detour_x'
@@ -195,17 +212,6 @@ def main_starter():
     args.final_destination_list = [-1, 9, 10]
     args.first_list = [0, 1, 2, 3]
     main(args)
-
-    for detour_rate in detour_rate_threshold_list:
-        args = get_args()
-        args.instance_name = 'Customized_Data_cap40,OD50,Detour_x'
-        args.detour_rate_threshold = detour_rate
-        args.final_destination_list = [-1, 9, 10]
-        args.first_list = [0,1, 2, 3]
-        main(args)
-
-    ### Start 1st program
-
 
     ### For문 예시
     # for detour_rate in detour_rate_threshold_list:

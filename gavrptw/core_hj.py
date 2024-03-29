@@ -58,11 +58,12 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
         # Update total cost
         total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
+        on_bus_demand += on_bus_demand
     # 차량 수에 따른 패널티 부과
         total_cost = total_cost
 
-    if on_bus_demand < instance['vehicle_capacity']*0.8:
-        fitness = 1.0 / total_cost * 0.001
+    if on_bus_demand < instance['vehicle_capacity']*0.8 * len(routes):
+        fitness = 0
     else: fitness = 1.0 / total_cost
     #fitness = 1.0 / total_distance
     return (fitness, )
