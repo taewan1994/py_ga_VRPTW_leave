@@ -51,11 +51,13 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     if 1 in all_nodes:
         all_nodes.discard(1)
         permutation_nodes = list(all_nodes)
-        permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
-        # print(len(permuted_nodes))
+        if permutation_nodes:
+            permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
+            # print(len(permuted_nodes))
 
-        for i in range(len(permuted_nodes)):
-            permuted_nodes[i] = (0,1) + permuted_nodes[i] + (-1,)
+            for i in range(len(permuted_nodes)):
+                permuted_nodes[i] = (0,1) + permuted_nodes[i] + (-1,)
+        else: permuted_nodes=[(0,1,-1)]
     else:
         permutation_nodes = list(all_nodes)
         permuted_nodes = list(permutations(permutation_nodes, len(permutation_nodes)))
@@ -136,7 +138,7 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
 
 
     return return_list
-    print(return_list)
+    # print(return_list)
 
 
 

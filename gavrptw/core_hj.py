@@ -63,7 +63,7 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
         total_cost = total_cost
 
     if on_bus_demand < instance['vehicle_capacity']*0.8 * len(routes):
-        fitness = 0
+        fitness = 1.0 / total_cost*0.00000000000001
     else: fitness = 1.0 / total_cost
     #fitness = 1.0 / total_distance
     return (fitness, )

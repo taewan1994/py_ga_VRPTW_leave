@@ -130,17 +130,21 @@ def ind2route(args, individual, instance, instance_list, costs):
     dist_matrix = instance['distance_matrix']
     idx = 0
     # For test
-    #individual = [11,2,16,13,3,15,20,14,10,12,4,1,9,7,19,17,8,5,6,18,0]
+    individual = [0, 9, 20, 13, 4, 15, 21, 14, 5, 8, 17, 6, 19, 7, 18, 1, 10, 11, 12, 3, 2, 16]
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
         if check_add_subroute(args, sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):
             sub_route.append(individual[idx])
             vehicle_load += instance[instance_list[individual[idx]]]['demand']
         #route 개수를 n개로 하고 싶으면 n-1 기입
-        elif len(route) < 1:
-            # sub_route 초기화 초기화 초기화
-            route.append(sub_route)
-            sub_route=[individual[idx]]
+        # elif len(route) < 1:
+        #     # sub_route 초기화 초기화 초기화
+        #     sub_route1 = []
+        #     sub_route2 = []
+        #     # sub_route1 = sub_route
+        #     # route.append(sub_route1)
+        #     # route.append(sub_route)
+        #     sub_route2= sub_route
         else:
             #승객 못태우면 넘어가기
             disabled_customer.append(individual[idx])
@@ -159,6 +163,18 @@ def ind2route(args, individual, instance, instance_list, costs):
                     sub_route.append(disabled_customer[idx])
                 idx+=1
             route.append(sub_route)
+    # 차량 대수 조정
+        # if len(route) == 1:
+        #     idx = 0
+        #     sub_route = []
+        #     vehicle_load = 0
+        #     while idx < len(disabled_customer) :
+        #         if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #             sub_route.append(disabled_customer[idx])
+        #             vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #         idx +=1
+        #     route.append(sub_route)
+
     return route
 
 
