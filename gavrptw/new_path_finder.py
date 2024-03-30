@@ -153,8 +153,11 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     due_time = 0
     fare = 0
     detour_rate = 0
+    mean_detour_ratio = 0
     updated_elapsed_time = 0
     total_costs, operating_costs = 0,0
+    total_customer = 0
+    total_ratio = 0
     node_destination_dict = defaultdict(list)
     total_wait_costs, total_detoured_costs = 0,0 # 늦게 service받아서 발생한 cost들, 우회해서 발생한 costs들
 
@@ -162,6 +165,10 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
         total_distance += node_distances[last_node][now_node]
         arrival_time += elapsed_time + 3* node_distances[last_node][now_node]
         elapsed_time = 0
+        sub_mean_detour_ratio = 0
+        number_of_customers = 0
+        sum_detour_ratio =0
+
 
         elapsed_time1 = 0
         if now_node in node_destination_dict: # 해당 정류장에서 내리겠다는 사람이 있어야 내림
@@ -177,11 +184,25 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
                 # Detour 적용
                 if now_node_customers['direct_distance'] == 0:
-                    detour_rate == 0
+                    detour_rate = 0
                 else:
-                    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])-now_node_customers['direct_distance']) / now_node_customers['direct_distance']
+                    detour_rate = ((total_distance- now_node_customers['pick_up_distance'])) / now_node_customers['direct_distance']
                 if detour_rate > args.detour_rate_threshold:
                     return[]
+
+                sum_detour_ratio += detour_rate
+                if now_node_customers['origin'] != 9 and 10:
+                    number_of_customers += len(node_destination_dict[now_node])
+                else: number_of_customers =0
+            if number_of_customers > 0:
+                sub_mean_detour_ratio = sum_detour_ratio/number_of_customers
+            else: sub_mean_detour_ratio, sub_mean_detour_ratio = 0,0
+        total_customer +=number_of_customers
+        total_ratio +=sub_mean_detour_ratio
+        if total_customer != 0:
+            mean_detour_ratio = total_ratio / total_customer
+
+
         if now_node in node_origin_dict: # 해당 정류장에서 타겠다는 사람이 있어야 태움
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 #due_time = 0
@@ -226,7 +247,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     total_costs = travel_time_costs + operating_costs # 찐막 cost
 
 
-    return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand]
+    return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio]
 
 
 
