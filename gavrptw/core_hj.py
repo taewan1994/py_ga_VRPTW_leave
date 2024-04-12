@@ -17,6 +17,11 @@ from tqdm import tqdm
 import multiprocessing
 from itertools import chain
 from loguru import logger
+import gc
+import warnings
+
+# 경고메세지 끄기
+warnings.filterwarnings(action='ignore')
 
 def print_route(route, merge=False):
     '''gavrptw.core.print_route(route, merge=False)'''
@@ -53,8 +58,15 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
         temp = new_path_find(args, sub_route, instance, instance_list, costs)
         if temp:
             # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
-            path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand = temp
-
+            # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand = temp 
+            
+            # 원하는대로 뽑아쓸수있도록 처리
+            # temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio']
+            # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio = temp # -> 평균우회율뽑고싶어 dictionary return처리
+            sub_route_distance = temp['total_distance']
+            sub_route_costs = temp['total_costs']
+            on_bus_demand = temp['on_bus_demand']
+            mean_detour_ratio = temp['mean_detour_ratio']
         # Update total cost
         total_cost = total_cost + sub_route_costs
         total_distance += sub_route_distance
@@ -165,6 +177,9 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     # Begin the evolution
     start_time = time.time()
     for gen in range(n_gen):
+        logger.info(f"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+        logger.info(f"----------------------------------------------------------")
+        logger.info(f"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
         logger.info(f"{gen} generation Start time: {time.time() - start_time}")
         logger.info(f'-- Generation {gen} --')
         # Select the next generation individuals
@@ -224,13 +239,18 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
             temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
             if temp:
                 # path, route_distance, route_travel_time_costs, route_operating_costs, route_costs, total_wait_costs, total_detoured_costs
-                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
+                # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
+                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand, mean_detour_ratio =  \
+                    temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio']
+                # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio = temp # -> 평균우회율뽑고싶어 dictionary return처리
+
                 total_cost = total_cost + sub_route_costs
                 best_sub_paths.append(path)
                 logger.info(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
                 logger.info(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
                 logger.info(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
                 logger.info(f"Sub_Route_operating_cost: {operating_costs}")
+                logger.info(f"sub_route_mean_detour_ratio: {mean_detour_ratio}")
                 logger.info(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
                 logger.info(f"Sub_Route_Distance: {sub_route_distance}")
                 logger.info(f"Sub_Route_fare: {1450*sub_route_people(best_sub_route, instance, ind_list)}")
@@ -277,7 +297,9 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"\n")
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
         temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
-        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
+        # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
+        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand, mean_detour_ratio =  \
+                    temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio']
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
         # Update total cost
@@ -300,6 +322,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
         logger.info(f"Sub_Route_Distance: {sub_route_distance}")
         logger.info(f"sub_route_Operation_Cost: {operating_costs}")
+        logger.info(f"sub_route_mean_detour_ratio: {mean_detour_ratio}")
         logger.info(f"sub_route_pure_Operation_Cost: {total_cost + 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
         logger.info(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
         logger.info(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
@@ -315,25 +338,35 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     #logger.info(f"Sub_Route_fare: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
 
 
-    if export_csv:
-        csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
-        csv_file = os.path.join(args.log_dir, csv_file_name)
-        logger.info(f'Write to file: {csv_file}')
-        make_dirs_for_file(path=csv_file)
-        if not exist(path=csv_file, overwrite=True):
-            with io.open(csv_file, 'wt', encoding='utf-8', newline='') as file_object:
-                fieldnames = [
-                    'generation',
-                    'evaluated_individuals',
-                    'min_fitness',
-                    'max_fitness',
-                    'avg_fitness',
-                    'std_fitness',
-                ]
-                writer = DictWriter(file_object, fieldnames=fieldnames, dialect='excel')
-                writer.writeheader()
-                for csv_row in csv_data:
-                    writer.writerow(csv_row)
+    # if export_csv:
+    #     csv_file_name = f'{instance_name}_uC{unit_cost}_iC{init_cost}_wC{wait_cost}_dC{delay_cost}_iS{ind_size}_pS{pop_size}_cP{cx_pb}_mP{mut_pb}_nG{n_gen}.csv'
+    #     csv_file = os.path.join(args.log_dir, csv_file_name)
+    #     logger.info(f'Write to file: {csv_file}')
+    #     make_dirs_for_file(path=csv_file)
+    #     if not exist(path=csv_file, overwrite=True):
+    #         with io.open(csv_file, 'wt', encoding='utf-8', newline='') as file_object:
+    #             fieldnames = [
+    #                 'generation',
+    #                 'evaluated_individuals',
+    #                 'min_fitness',
+    #                 'max_fitness',
+    #                 'avg_fitness',
+    #                 'std_fitness',
+    #             ]
+    #             writer = DictWriter(file_object, fieldnames=fieldnames, dialect='excel')
+    #             writer.writeheader()
+    #             for csv_row in csv_data:
+    #                 writer.writerow(csv_row)
+
+    logger.info(f"@@@@@@@@@@@@@@@@@@CSV_OUTPUT__Version_1_@@@@@@@@@@@@@@@@@@\n\n")
+    for csv_row in csv_data:
+        logger.info(csv_row)
+    logger.info(f"@@@@@@@@@@@@@@@@@@CSV_OUTPUT__Version_2_@@@@@@@@@@@@@@@@@@\n\n")
+    logger.info("generation, evaluated_individuals, min_fitness, max_fitness, avg_fitness, std_fitness")
+    for csv_row in csv_data:
+        logger.info(f'{", ".join([str(i[1]) for i in csv_row.items()])}')
+
+    gc.collect()
 
 def sub_route_people(best_sub_route, instance, ind_list):
     total_loaded_count=0

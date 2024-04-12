@@ -10,6 +10,11 @@ from gavrptw.core_hj_fixed_path import run_vrptw_fixed
 from loguru import logger
 from datetime import datetime, timezone
 from pytz import timezone
+import gc 
+import warnings
+
+# 경고메세지 끄기
+warnings.filterwarnings(action='ignore')
 
 def get_args():
     parser = argparse.ArgumentParser()
@@ -130,6 +135,8 @@ def main(args = None):
         run_gavrptw(args=args, instance_name=instance_name, unit_cost=unit_cost, init_cost=init_cost, \
         wait_cost=wait_cost, delay_cost=delay_cost, ind_size=ind_size, pop_size=pop_size, \
         cx_pb=cx_pb, mut_pb=mut_pb, n_gen=n_gen, export_csv=export_csv, customize_data=True if 'custom' in instance_name.lower() else False)
+    gc.collect()
+
 
 def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
     import os
@@ -150,7 +157,7 @@ def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
 
 def main_starter():
     # instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
-    detour_rate_threshold_list=[0.2, 0.4, 0.6, 0.8]
+    detour_rate_threshold_list=[0.2] # [0.2, 0.4, 0.6, 0.8]
     #detour_rate_threshold_list = [1.0]
 
 
@@ -203,6 +210,7 @@ def main_starter():
         args.final_destination_list = [-1, 9, 10]
         args.first_list = [0,1, 2, 3]
         main(args)
+        gc.collect()
 
     #for detour_rate in detour_rate_threshold_list:
     #    args = get_args()

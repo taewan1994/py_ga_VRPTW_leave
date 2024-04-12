@@ -77,14 +77,16 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
     live_paths = list(filter(lambda x: x, each_path_costs))
 
-
+    # 
     if live_paths:
         # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[1])  # Distance 기반 최소
-        sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
+        # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
+        sorted_each_path_costs = sorted( live_paths , key=lambda x : x['total_costs']) # Dic에서 찾아서 쓸 때
         return sorted_each_path_costs[0] # [path, total_distance, travel_time_costs, operating_costs, total_costs]
     else:
         return False
-
+    # [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio]
+    # [0      ,  1                 ,2                ,3            , 4               ,5                 ,6                  ,7              ,8         ]
 
 def node_permutation_constraint(args, permuted_nodes, node_origins, node_destinations, node_origin_dict, node_destination_dict):
     # node 간 거리를 통한 제약조건 ,
@@ -246,8 +248,12 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     total_costs = travel_time_costs + operating_costs # 찐막 cost
 
-
-    return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio]
+    return_dic = {
+        'path': path, 'total_distance': total_distance, 'travel_time_costs':travel_time_costs, 'operating_costs':operating_costs, 'total_costs':total_costs,
+        'total_wait_costs':total_wait_costs, 'total_detoured_costs':total_detoured_costs, 'on_bus_demand':on_bus_demand, 'mean_detour_ratio':mean_detour_ratio
+    }
+    return return_dic
+    # return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio] 
 
 
 

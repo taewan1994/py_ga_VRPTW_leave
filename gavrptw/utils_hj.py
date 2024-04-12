@@ -12,7 +12,7 @@ from loguru import logger
 def make_dirs_for_file(path):
     '''gavrptw.uitls.make_dirs_for_file(path)'''
     try:
-        os.makedirs(os.path.dirname(path))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
     except OSError:
         pass
 
