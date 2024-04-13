@@ -197,7 +197,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                     number_of_customers += len(node_destination_dict[now_node])
                 else: number_of_customers =0
             if number_of_customers > 0:
-                sub_mean_detour_ratio = sum_detour_ratio/number_of_customers
+                sub_mean_detour_ratio = sum_detour_ratio
             else: sub_mean_detour_ratio, sub_mean_detour_ratio = 0,0
         total_customer +=number_of_customers
         total_ratio +=sub_mean_detour_ratio
@@ -223,15 +223,22 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
 
-                temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1
+                #temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1
                 #temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1 + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
+                if now_node_customers['destination'] != 99999 and now_node_customers['destination'] != 9:
+                    temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1+ node_distances[now_node_customers['origin']][now_node_customers['destination']]
+                else:
+                    temp_customer['direct_dest_arrival_time'] = arrival_time + elapsed_time1+ node_distances[now_node_customers['origin']][-1]
 
                 node_destination_dict[now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1].append(temp_customer)
                 temp_customer['pick_up_distance'] = node_distances[last_node][now_node]
                 temp_customer['pick_up_distance'] = total_distance
-                temp_customer['direct_distance'] =  node_distances[now_node_customers['origin']][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
 
-
+                #temp_customer['direct_distance'] =  node_distances[now_node_customers['origin']][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
+                if now_node_customers['destination'] != 99999 and now_node_customers['destination'] != 9:
+                    temp_customer['direct_distance'] = node_distances[now_node_customers['origin']][now_node_customers['destination']]
+                else:
+                    temp_customer['direct_distance'] = node_distances[now_node_customers['origin']][-1]
 
         # 용량조건 and due_time 조건 and
         # if instance['vehicle_capacity'] < on_bus_demand or node_distances[now_node][-1] + due_time > instance['depart_dest']['due_time'] :
