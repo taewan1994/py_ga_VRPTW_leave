@@ -27,10 +27,11 @@ def get_args():
     parser.add_argument('--mode', type=str, default='dynamic', choices=['dynamic','fixed'])
     parser.add_argument('--log_name', type=str, default='veh1, cap50, detour0.4-0.6')
     parser.add_argument('--instance_name', type=str, default='Customized_Data_7x7_OD_50,1to9')
-    parser.add_argument('--unit_cost', type=float, default=2817)
-    parser.add_argument('--init_cost', type=float, default=58291)
-    parser.add_argument('--wait_cost', type=float, default=233.7)
-    parser.add_argument('--delay_cost', type=float, default=180.7)
+    #25인승 = 24353/1일, 40인승 = 60883/1일 (현대자동차): 초기가액 / 9년 / 365
+    parser.add_argument('--unit_cost', type=float, default=1699)
+    parser.add_argument('--init_cost', type=float, default=60883)
+    parser.add_argument('--wait_cost', type=float, default=819.8)
+    parser.add_argument('--delay_cost', type=float, default=633.7)
     
     parser.add_argument('--final_destination_list', type=list, default=[-1,])
     parser.add_argument('--first_list', type=list, default=[0,])
@@ -161,12 +162,13 @@ def main_starter():
     #detour_rate_threshold_list = [1.0]
 
 
-    #args = get_args()
-    #args.instance_name = 'Customized_Data_cap20,OD25,Detour_x'
-    ##args.detour_rate_threshold = detour_rate
-    #args.final_destination_list = [-1, 9, 10]
-    #args.first_list = [0,1, 2, 3]
-    #main(args)
+    args = get_args()
+    args.instance_name = 'Customized_Data_cap20,OD25,Detour_x'
+    #args.detour_rate_threshold = detour_rate
+    args.final_destination_list = [-1, 9, 10]
+    args.first_list = [0,1, 2, 3]
+    main(args)
+    gc.collect()
     #
     #args = get_args()
     #args.instance_name = 'Customized_Data_cap40,OD25,Detour_x'
@@ -203,14 +205,15 @@ def main_starter():
     #args.first_list = [0, 1, 2, 3]
     #main(args)
     ##
-    for detour_rate in detour_rate_threshold_list:
-        args = get_args()
-        args.instance_name = 'Customized_Data_cap40,OD25,Detour_x'
-        args.detour_rate_threshold = detour_rate
-        args.final_destination_list = [-1, 9, 10]
-        args.first_list = [0,1, 2, 3]
-        main(args)
-        gc.collect()
+
+    #for detour_rate in detour_rate_threshold_list:
+    #    args = get_args()
+    #    args.instance_name = 'Customized_Data_cap40,OD25,Detour_x'
+    #    args.detour_rate_threshold = detour_rate
+    #    args.final_destination_list = [-1, 9, 10]
+    #    args.first_list = [0,1, 2, 3]
+    #    main(args)
+    #    gc.collect()
 
     #for detour_rate in detour_rate_threshold_list:
     #    args = get_args()
