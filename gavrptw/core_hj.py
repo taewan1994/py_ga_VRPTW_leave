@@ -289,6 +289,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     total_detour_cost = 0
     Total_distance = 0
     Total_not_service_costs = 0
+    Total_fare = 0
 
     fixed_total_cost=0
     best_route = ind2route(args, best_ind, instance, ind_list, costs)
@@ -313,6 +314,8 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         # Total_Demand = Total_Demand + sub_route_people(best_sub_route, instance, ind_list)
         Total_distance = Total_distance + sub_route_distance
         Total_not_service_costs = Total_not_service_costs + not_service_costs
+        Total_fare = Total_fare + args.fare_list * sub_route_people(best_sub_route, instance, ind_list)
+
         best_sub_paths.append(path)
         disabled_customer_set = []
         for i in ind_list:
@@ -328,7 +331,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"sub_route_mean_detour_ratio: {mean_detour_ratio}")
         logger.info(f"sub_route_pure_Operation_Cost: {total_cost + args.fare_list * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
         logger.info(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
-        logger.info(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
+        logger.info(f"Sub_Route_fare: { args.fare_list * sub_route_people(best_sub_route, instance, ind_list)}")
         logger.info(f"not_serviced_cost: {not_service_costs}")
         logger.info(f"ind_list: {ind_list}\n")
 
@@ -336,7 +339,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     logger.info(f"Route_Total_Cost: {total_cost}")
     logger.info(f"Route_Total_wait Cost: {total_wait_cost}")
     logger.info(f"Route_Total_detour Cost: {total_detour_cost}")
-    logger.info(f"Route_Total_operating Cost: {total_operating_cost}")
+    logger.info(f"Route_Total_operating Cost: {total_operating_cost - Total_fare}")
     # logger.info(f"Route_Total_Demand: {total_loaded_count}")
     logger.info(f"Route_Total_Distance: {Total_distance}")
     logger.info(f"not_serviced_cost: {Total_not_service_costs}")

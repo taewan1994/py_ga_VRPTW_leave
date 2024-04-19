@@ -258,7 +258,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     operating_costs = ( init_cost + unit_cost * total_distance) - fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     # OD에 따라 변경
-    not_service_costs = (25-on_bus_demand)*(5*wait_cost+15*delay_cost)
+    not_service_costs = (50-on_bus_demand)*(5*wait_cost+15*delay_cost)
     total_costs = travel_time_costs + operating_costs  + not_service_costs# 찐막 cost
 
     return_dic = {
