@@ -161,7 +161,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     total_customer = 0
     total_ratio = 0
     node_destination_dict = defaultdict(list)
-    total_wait_costs, total_detoured_costs = 0,0 # 늦게 service받아서 발생한 cost들, 우회해서 발생한 costs들
+    total_wait_costs, total_detoured_costs, total_operation_cost = 0,0,0 # 늦게 service받아서 발생한 cost들, 우회해서 발생한 costs들
 
     for path_idx, now_node in enumerate(path[1:]):
         total_distance += node_distances[last_node][now_node]
@@ -178,9 +178,11 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 # on_bus_demand -= now_node_customers['demand']
                 # 내가 direct로 가는것보다 돌아감으로 인해 발생하는 costs
                 arrival_time - now_node_customers['direct_dest_arrival_time']
-                total_detoured_costs += now_node_customers['demand'] * delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
+                #total_detoured_costs += now_node_customers['demand'] * delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
+
                 pick_up = now_node_customers['origin']
                 drop_off = now_node_customers['destination']
+                total_detoured_costs += now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance'])*3
                 # direct_distance = node_distances[pick_up][drop_off]
                 # detour_distance = total_distance - node_distances[]
 
@@ -219,7 +221,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 elapsed_time = now_node_customers['service_time']
                 due_time = arrival_time + elapsed_time
 
-                fare += 1450 * now_node_customers['demand']
+                fare += args.fare_list * now_node_customers['demand']
                 temp_customer = deepcopy(now_node_customers)
                 #temp_customer['direct_dest_arrival_time'] = elapsed_time + node_distances[now_node][now_node_customers['destination'] if now_node_customers['destination']!=99999 else -1]
 
@@ -253,13 +255,15 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     # total_costs = total_wait_costs + total_detoured_costs # 기다림시간비용 + 우회시간비용
     travel_time_costs = total_wait_costs + total_detoured_costs # 사람 travel cost
     #operating_costs = init_cost + unit_cost * total_distance # 차량 한 대 당 기본 운행 비용 + 거리운행비용
-    operating_costs = 1.02*( init_cost + unit_cost * total_distance) - fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
+    operating_costs = ( init_cost + unit_cost * total_distance) - fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
-    total_costs = travel_time_costs + operating_costs # 찐막 cost
+    # OD에 따라 변경
+    not_service_costs = (25-on_bus_demand)*(5*wait_cost+15*delay_cost)
+    total_costs = travel_time_costs + operating_costs  + not_service_costs# 찐막 cost
 
     return_dic = {
         'path': path, 'total_distance': total_distance, 'travel_time_costs':travel_time_costs, 'operating_costs':operating_costs, 'total_costs':total_costs,
-        'total_wait_costs':total_wait_costs, 'total_detoured_costs':total_detoured_costs, 'on_bus_demand':on_bus_demand, 'mean_detour_ratio':mean_detour_ratio
+        'total_wait_costs':total_wait_costs, 'total_detoured_costs':total_detoured_costs, 'on_bus_demand':on_bus_demand, 'mean_detour_ratio':mean_detour_ratio, 'not_service_costs':not_service_costs
     }
     return return_dic
     # return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio] 

@@ -240,8 +240,8 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
             if temp:
                 # path, route_distance, route_travel_time_costs, route_operating_costs, route_costs, total_wait_costs, total_detoured_costs
                 # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
-                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand, mean_detour_ratio =  \
-                    temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio']
+                path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand, mean_detour_ratio, not_service_costs=  \
+                    temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio'], temp['not_service_costs']
                 # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio = temp # -> 평균우회율뽑고싶어 dictionary return처리
 
                 total_cost = total_cost + sub_route_costs
@@ -249,13 +249,14 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
                 logger.info(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
                 logger.info(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
                 logger.info(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
-                logger.info(f"Sub_Route_operating_cost: {operating_costs}")
+                logger.info(f"Sub_Route_operating_cost: {operating_costs-(args.fare_list * sub_route_people(best_sub_route, instance, ind_list))}")
                 logger.info(f"sub_route_mean_detour_ratio: {mean_detour_ratio}")
                 logger.info(f"Sub_Path_{idx_best}: {' -> '.join(list(map(str, path)))}")
                 logger.info(f"Sub_Route_Distance: {sub_route_distance}")
-                logger.info(f"Sub_Route_fare: {1450*sub_route_people(best_sub_route, instance, ind_list)}")
+                logger.info(f"Sub_Route_fare: {args.fare_list * sub_route_people(best_sub_route, instance, ind_list)}")
                 logger.info(f"Sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
-                logger.info(f"sub_route_pure_Operation_Cost: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list) - sub_route_detoured_costs}")
+                logger.info(f"sub_route_pure_Operation_Cost: {total_cost - args.fare_list * sub_route_people(best_sub_route, instance, ind_list) - sub_route_detoured_costs}")
+                logger.info(f"not_serviced_cost: {not_service_costs}")
                 #logger.info(f"disabled_customer: {disabled_customer}")
         logger.info(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
@@ -287,6 +288,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     total_operating_cost = 0
     total_detour_cost = 0
     Total_distance = 0
+    Total_not_service_costs = 0
 
     fixed_total_cost=0
     best_route = ind2route(args, best_ind, instance, ind_list, costs)
@@ -298,8 +300,8 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         # final_route, sub_route_distance, sub_route_time_cost, sub_route_transport_cost = sub_route_to_minimum_cost_path(best_sub_route, instance, ind_list, costs=costs)
         temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
         # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand = temp
-        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand, mean_detour_ratio =  \
-                    temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio']
+        path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, sub_route_wait_costs, sub_route_detoured_costs, on_bus_demand, mean_detour_ratio, not_service_costs =  \
+                    temp['path'], temp['total_distance'], temp['travel_time_costs'], temp['operating_costs'], temp['total_costs'], temp['total_wait_costs'], temp['total_detoured_costs'], temp['on_bus_demand'], temp['mean_detour_ratio'], temp['not_service_costs']
         # Obtain sub-route cost
         # sub_route_cost = sub_route_time_cost + sub_route_transport_cost + len(best_route) * 10
         # Update total cost
@@ -310,6 +312,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         total_operating_cost = total_operating_cost + operating_costs
         # Total_Demand = Total_Demand + sub_route_people(best_sub_route, instance, ind_list)
         Total_distance = Total_distance + sub_route_distance
+        Total_not_service_costs = Total_not_service_costs + not_service_costs
         best_sub_paths.append(path)
         disabled_customer_set = []
         for i in ind_list:
@@ -321,11 +324,12 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"Sub_Route_Wait_Cost: {sub_route_wait_costs}")
         logger.info(f"Sub_Route_Detoured_Cost: {sub_route_detoured_costs}")
         logger.info(f"Sub_Route_Distance: {sub_route_distance}")
-        logger.info(f"sub_route_Operation_Cost: {operating_costs}")
+        logger.info(f"sub_route_Operation_Cost: {operating_costs-(args.fare_list * sub_route_people(best_sub_route, instance, ind_list))}")
         logger.info(f"sub_route_mean_detour_ratio: {mean_detour_ratio}")
-        logger.info(f"sub_route_pure_Operation_Cost: {total_cost + 1450 * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
+        logger.info(f"sub_route_pure_Operation_Cost: {total_cost + args.fare_list * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
         logger.info(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
         logger.info(f"Sub_Route_fare: { 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
+        logger.info(f"not_serviced_cost: {not_service_costs}")
         logger.info(f"ind_list: {ind_list}\n")
 
     logger.info(f"\n")
@@ -335,6 +339,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     logger.info(f"Route_Total_operating Cost: {total_operating_cost}")
     # logger.info(f"Route_Total_Demand: {total_loaded_count}")
     logger.info(f"Route_Total_Distance: {Total_distance}")
+    logger.info(f"not_serviced_cost: {Total_not_service_costs}")
     #logger.info(f"Sub_Route_fare: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
 
 
