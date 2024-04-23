@@ -258,8 +258,9 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     operating_costs = ( init_cost + unit_cost * total_distance) - fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     # OD에 따라 변경
-    not_service_costs = (25-on_bus_demand)*(5*wait_cost+15*delay_cost)
-    total_costs = travel_time_costs + operating_costs  + not_service_costs# 찐막 cost
+    not_service_costs = (20 -on_bus_demand)*(5*wait_cost+15*delay_cost)
+    #not_service_costs = 0
+    total_costs = (travel_time_costs + operating_costs  + not_service_costs) # 찐막 cost
 
     return_dic = {
         'path': path, 'total_distance': total_distance, 'travel_time_costs':travel_time_costs, 'operating_costs':operating_costs, 'total_costs':total_costs,
@@ -271,63 +272,63 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
 
 
-def greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs, destination_distances , instance): #  승차와 하차 처리까지 해주기
-    init_cost, unit_cost, wait_cost, delay_cost = costs
-    on_bus_demand = 0  # veh_cap = instance['vehicle_capacity']
-    node_now, queue = 0, [0] # queue 는 최종 경로가 될 것임 
-    elapsed_time, arrival_time = 0, 0
-    sub_route_time_cost, total_distance = 0, 0
-    next_node_candidates = set([0] + [i for i in node_origin_dict.keys()])
-    
-    
-    while next_node_candidates or (len(queue) < len(all_nodes) + 1 and queue[-1] != -1) :
-        node_now = queue[-1]
-        next_node_candidates.remove(node_now) # candidates 에서 last_node 제거
-        temp_node_distances = [[v, k] for k, v in node_distances[node_now].items()]
-
-        # next node 로 가능한지 탐색할 node 들 
-        temp_node_distances = list(filter(lambda x: (x[1] not in queue) and (x[1] != -1), temp_node_distances))
-
-        if temp_node_distances==[]:
-            shortest_next_node_distances, shortest_next_node_number = node_distances[node_now], -1
-            node_distances[node_now][-1] = destination_distances[node_now]
-            node_distances[-1][-1] = 0
-        else:
-            shortest_next_node_distances, shortest_next_node_number = sorted(temp_node_distances)[0]
-        # next node 로 갈 곳 선정 완료 : shortest_next_node_number 로 갈 것임 
-
-
-        instance_next = node_origin_dict[shortest_next_node_number]
-        # Calculate section distance
-        distance = node_distances[node_now][shortest_next_node_number]
-        # Update sub-route distance
-        total_distance += distance
-        arrival_time = elapsed_time + distance
-        # next node 도착 완료! , 하차 시작
-        on_bus_demand -= node_destination_dict[node_now]['demand'] if node_now in node_destination_dict else 0 # 0에서는 내리는 사람도 없음
-
-
-        # 만약 1번 node에 도착한 customer가 2개 이상일 경우의 처리를 위한 아래코드임 (동일 origin에 도착한 customer가 2개이상이 아닐경우엔 고민하지 않아도됨)
-        for next_instance in instance_next:
-            # Calculate time cost
-            time_cost = wait_cost * max(next_instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - next_instance['due_time'], 0)
-            # Update sub-route time cost
-            sub_route_time_cost += time_cost
-            # Update elapsed time
-            elapsed_time = arrival_time + next_instance['service_time']
-
-            on_bus_demand += next_instance['demand']
-            next_node_candidates.add(next_instance['destination'])
-
-
-        queue.append(shortest_next_node_number)
-
-    # Calculate transport cost
-    if isorigin: # origin 집합일 땐, dest 집합의 첫번째꺼 까지의 거리를 더해줘버려야함 .
-        sub_route_distance = total_distance
-    else:
-        sub_route_distance = total_distance + node_distances[queue[-1]][-1]
-
-    # sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
-
-    return queue, sub_route_distance, sub_route_time_cost, arrival_time, elapsed_time
+#def greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs, destination_distances , instance): #  승차와 하차 처리까지 해주기
+#    init_cost, unit_cost, wait_cost, delay_cost = costs
+#    on_bus_demand = 0  # veh_cap = instance['vehicle_capacity']
+#    node_now, queue = 0, [0] # queue 는 최종 경로가 될 것임
+#    elapsed_time, arrival_time = 0, 0
+#    sub_route_time_cost, total_distance = 0, 0
+#    next_node_candidates = set([0] + [i for i in node_origin_dict.keys()])
+#
+#
+#    while next_node_candidates or (len(queue) < len(all_nodes) + 1 and queue[-1] != -1) :
+#        node_now = queue[-1]
+#        next_node_candidates.remove(node_now) # candidates 에서 last_node 제거
+#        temp_node_distances = [[v, k] for k, v in node_distances[node_now].items()]
+#
+#        # next node 로 가능한지 탐색할 node 들
+#        temp_node_distances = list(filter(lambda x: (x[1] not in queue) and (x[1] != -1), temp_node_distances))
+#
+#        if temp_node_distances==[]:
+#            shortest_next_node_distances, shortest_next_node_number = node_distances[node_now], -1
+#            node_distances[node_now][-1] = destination_distances[node_now]
+#            node_distances[-1][-1] = 0
+#        else:
+#            shortest_next_node_distances, shortest_next_node_number = sorted(temp_node_distances)[0]
+#        # next node 로 갈 곳 선정 완료 : shortest_next_node_number 로 갈 것임
+#
+#
+#        instance_next = node_origin_dict[shortest_next_node_number]
+#        # Calculate section distance
+#        distance = node_distances[node_now][shortest_next_node_number]
+#        # Update sub-route distance
+#        total_distance += distance
+#        arrival_time = elapsed_time + distance
+#        # next node 도착 완료! , 하차 시작
+#        on_bus_demand -= node_destination_dict[node_now]['demand'] if node_now in node_destination_dict else 0 # 0에서는 내리는 사람도 없음
+#
+#
+#        # 만약 1번 node에 도착한 customer가 2개 이상일 경우의 처리를 위한 아래코드임 (동일 origin에 도착한 customer가 2개이상이 아닐경우엔 고민하지 않아도됨)
+#        for next_instance in instance_next:
+#            # Calculate time cost
+#            time_cost = wait_cost * max(next_instance['ready_time'] - arrival_time, 0) + delay_cost * max(arrival_time - next_instance['due_time'], 0)
+#            # Update sub-route time cost
+#            sub_route_time_cost += time_cost
+#            # Update elapsed time
+#            elapsed_time = arrival_time + next_instance['service_time']
+#
+#            on_bus_demand += next_instance['demand']
+#            next_node_candidates.add(next_instance['destination'])
+#
+#
+#        queue.append(shortest_next_node_number)
+#
+#    # Calculate transport cost
+#    if isorigin: # origin 집합일 땐, dest 집합의 첫번째꺼 까지의 거리를 더해줘버려야함 .
+#        sub_route_distance = total_distance
+#    else:
+#        sub_route_distance = total_distance + node_distances[queue[-1]][-1]
+#
+#    # sub_route_transport_cost = init_cost + unit_cost * sub_route_distance
+#
+#    return queue, sub_route_distance, sub_route_time_cost, arrival_time, elapsed_time

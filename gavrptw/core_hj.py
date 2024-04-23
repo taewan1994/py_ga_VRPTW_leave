@@ -260,7 +260,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
                 #logger.info(f"disabled_customer: {disabled_customer}")
         logger.info(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
-        if len(generation_break_checker)>30 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
+        if len(generation_break_checker)>100 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
             # 적어도 10번은 무조건 진행할 수 있도록  && 마지막 3번의 평균의 95% cost보다, 현재의 cost가 크다면 (generation이 잘 진행되고있지 못하다고 판단된다면) : break
             break
         generation_break_checker.append(total_cost) ; best_ind_list.append(best_ind)
@@ -332,7 +332,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"sub_route_pure_Operation_Cost: {total_cost + args.fare_list * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
         logger.info(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
         logger.info(f"Sub_Route_fare: { args.fare_list * sub_route_people(best_sub_route, instance, ind_list)}")
-        logger.info(f"not_serviced_cost: {not_service_costs}")
+        logger.info(f"Total_not_serviced_cost: {not_service_costs}")
         logger.info(f"ind_list: {ind_list}\n")
 
     logger.info(f"\n")
@@ -343,6 +343,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     # logger.info(f"Route_Total_Demand: {total_loaded_count}")
     logger.info(f"Route_Total_Distance: {Total_distance}")
     logger.info(f"not_serviced_cost: {Total_not_service_costs}")
+    logger.info(f"Total_fare: {Total_fare}")
     #logger.info(f"Sub_Route_fare: {total_cost - 1450 * sub_route_people(best_sub_route, instance, ind_list)}")
 
 

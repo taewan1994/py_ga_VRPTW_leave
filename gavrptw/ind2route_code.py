@@ -164,16 +164,89 @@ def ind2route(args, individual, instance, instance_list, costs):
                 idx+=1
             route.append(sub_route)
     # 차량 대수 조정
-        # if len(route) == 1:
-        #     idx = 0
-        #     sub_route = []
-        #     vehicle_load = 0
-        #     while idx < len(disabled_customer) :
-        #         if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
-        #             sub_route.append(disabled_customer[idx])
-        #             vehicle_load += instance[instance_list[individual[idx]]]['demand']
-        #         idx +=1
-        #     route.append(sub_route)
+        #if len(route) == 1:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+        ###
+        #if len(route) == 2:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+
+        #if len(route) == 3:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+        #
+        #if len(route) == 4:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+        #
+        #if len(route) == 5:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+        #
+        #if len(route) == 6:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+        #
+        #if len(route) == 7:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
 
     return route
 

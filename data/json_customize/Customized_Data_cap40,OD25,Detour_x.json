@@ -81,7 +81,7 @@
             "x": 4.0,
             "y": 2.0
         },
-        "demand": 1,
+        "demand": 2,
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
@@ -169,7 +169,7 @@
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 2,
+        "demand": 1,
         "destination": 9,
         "due_time": 24.0,
         "ready_time": 9.0,
