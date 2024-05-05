@@ -167,7 +167,7 @@ def main_starter():
 
     args = get_args()
     args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
-    #args.detour_rate_threshold = 1.2
+    args.detour_rate_threshold = 1.2
     args.final_destination_list = [-1, 9, 10]
     args.first_list = [0,1, 2, 3]
     main(args)

@@ -15,209 +15,242 @@
             "x": 2.0,
             "y": 1.0
         },
-        "demand": 21,
+        "demand": 2,
         "destination": 10,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 1.05
+        "service_time": 0.1
     },
     "customer_10009": {
         "coordinates": {
             "x": 0.0,
             "y": 0.0
         },
-        "demand": 21,
+        "demand": 1,
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 1.05
+        "service_time": 0.05
     },
     "customer_100099999": {
         "coordinates": {
             "x": 2.0,
             "y": 1.0
         },
-        "demand": 24,
+        "demand": 1,
         "destination": 99999,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 1.2
+        "service_time": 0.05
     },
     "customer_20009": {
         "coordinates": {
             "x": 1.0,
             "y": 3.0
         },
-        "demand": 3,
+        "demand": 1,
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.45
+        "service_time": 0.05
     },
     "customer_200099999": {
         "coordinates": {
             "x": 1.0,
             "y": 3.0
         },
-        "demand": 9,
+        "demand": 1,
         "destination": 99999,
         "due_time": 16.0,
         "ready_time": 1.0,
-        "service_time": 0.45
+        "service_time": 0.05
     },
     "customer_300010": {
         "coordinates": {
             "x": 3.0,
             "y": 5.0
         },
-        "demand": 15,
+        "demand": 2,
         "destination": 10,
         "due_time": 17.0,
         "ready_time": 2.0,
-        "service_time": 0.75
+        "service_time": 0.1
     },
     "customer_30009": {
         "coordinates": {
             "x": 4.0,
             "y": 2.0
         },
-        "demand": 6,
+        "demand": 2,
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.3
+        "service_time": 0.1
     },
     "customer_300099999": {
         "coordinates": {
             "x": 4.0,
             "y": 2.0
         },
-        "demand": 9,
+        "demand": 2,
         "destination": 99999,
         "due_time": 16.0,
         "ready_time": 1.0,
-        "service_time": 0.45
+        "service_time": 0.1
     },
     "customer_40009": {
         "coordinates": {
             "x": 3.0,
             "y": 5.0
         },
-        "demand": 9,
+        "demand": 13,
         "destination": 9,
         "due_time": 23.0,
         "ready_time": 8.0,
-        "service_time": 0.45
+        "service_time": 0.65
     },
     "customer_400099999": {
         "coordinates": {
             "x": 2.0,
             "y": 7.0
         },
-        "demand": 9,
+        "demand": 13,
         "destination": 99999,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.45
+        "service_time": 0.65
+    },
+    "customer_400010": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 14,
+        "destination": 99999,
+        "due_time": 25.0,
+        "ready_time": 10.0,
+        "service_time": 0.7
     },
     "customer_50009": {
         "coordinates": {
             "x": 2.0,
             "y": 7.0
         },
-        "demand": 9,
+        "demand": 15,
         "destination": 9,
         "due_time": 23.0,
         "ready_time": 8.0,
-        "service_time": 0.45
+        "service_time": 0.75
     },
     "customer_500099999": {
         "coordinates": {
             "x": 2.0,
             "y": 7.0
         },
-        "demand": 6,
+        "demand": 15,
         "destination": 99999,
         "due_time": 23.0,
         "ready_time": 8.0,
-        "service_time": 0.3
+        "service_time": 0.75
+    },
+    "customer_500010": {
+        "coordinates": {
+            "x": 2.0,
+            "y": 7.0
+        },
+        "demand": 15,
+        "destination": 99999,
+        "due_time": 25.0,
+        "ready_time": 10.0,
+        "service_time": 0.75
     },
     "customer_60009": {
         "coordinates": {
             "x": 6.0,
             "y": 4.0
         },
-        "demand": 6,
+        "demand": 14,
         "destination": 9,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.3
+        "service_time": 0.7
     },
     "customer_600099999": {
         "coordinates": {
             "x": 6.0,
             "y": 4.0
         },
-        "demand": 9,
+        "demand": 14,
         "destination": 99999,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.45
+        "service_time": 0.7
     },
     "customer_70009": {
         "coordinates": {
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 9,
+        "demand": 14,
         "destination": 9,
         "due_time": 27.0,
         "ready_time": 12.0,
-        "service_time": 0.45
+        "service_time": 0.7
     },
     "customer_700099999": {
         "coordinates": {
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 9,
+        "demand": 14,
         "destination": 99999,
         "due_time": 24.0,
         "ready_time": 9.0,
-        "service_time": 0.45
+        "service_time": 0.7
+    },
+    "customer_700010": {
+        "coordinates": {
+            "x": 7.0,
+            "y": 6.0
+        },
+        "demand": 14,
+        "destination": 99999,
+        "due_time": 24.0,
+        "ready_time": 9.0,
+        "service_time": 0.7
     },
     "customer_800010": {
         "coordinates": {
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 15,
+        "demand": 17,
         "destination": 10,
         "due_time": 30.0,
         "ready_time": 15.0,
-        "service_time": 0.75
+        "service_time": 0.85
     },
     "customer_80009": {
         "coordinates": {
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 15,
+        "demand": 17,
         "destination": 9,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.75
+        "service_time": 0.85
     },
     "customer_800099999": {
         "coordinates": {
             "x": 7.0,
             "y": 6.0
         },
-        "demand": 15,
+        "demand": 17,
         "destination": 99999,
         "due_time": 27.0,
         "ready_time": 12.0,
-        "service_time": 0.75
+        "service_time": 0.85
     },
     "customer_900010": {
         "coordinates": {
