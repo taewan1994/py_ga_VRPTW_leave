@@ -176,17 +176,17 @@ def ind2route(args, individual, instance, instance_list, costs):
                 idx +=1
             route.append(sub_route)
         ##
-        if len(route) == 2:
-            idx = 0
-            sub_route = []
-            vehicle_load = 0
-            while idx < len(disabled_customer) :
-                if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
-                    sub_route.append(disabled_customer[idx])
-                    vehicle_load += instance[instance_list[individual[idx]]]['demand']
-                    disabled_customer.remove(disabled_customer[idx])
-                idx +=1
-            route.append(sub_route)
+        #if len(route) == 2:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            disabled_customer.remove(disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
 
         #if len(route) == 3:
         #    idx = 0

@@ -165,13 +165,13 @@ def main_starter():
     #detour_rate_threshold_list = [1.0]
 
 
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
-    args.detour_rate_threshold = 1.2
-    args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0,1, 2, 3]
-    main(args)
-    gc.collect()
+    #args = get_args()
+    #args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
+    #args.detour_rate_threshold = 1.2
+    #args.final_destination_list = [-1, 9, 10]
+    #args.first_list = [0,1, 2, 3]
+    #main(args)
+    #gc.collect()
 
 
     #
@@ -225,14 +225,14 @@ def main_starter():
     #    main(args)
     #    gc.collect()
 
-    #for detour_rate in detour_rate_threshold_list:
-    #    args = get_args()
-    #    args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
-    #    args.detour_rate_threshold = detour_rate
-    #    args.final_destination_list = [-1, 9, 10]
-    #    args.first_list = [0,1, 2, 3]
-    #    main(args)
-    #    gc.collect()
+    for detour_rate in detour_rate_threshold_list:
+        args = get_args()
+        args.instance_name = 'Customized_Data_cap20,OD50,Detour_x'
+        args.detour_rate_threshold = detour_rate
+        args.final_destination_list = [-1, 9, 10]
+        args.first_list = [0,1, 2, 3]
+        main(args)
+        gc.collect()
 
     ### Start 1st program
 
