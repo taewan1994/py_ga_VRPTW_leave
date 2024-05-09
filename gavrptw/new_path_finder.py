@@ -71,7 +71,7 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
 
     each_path_costs = []
     for fixed_path in filtered_fixed_paths:
-        each_path_costs.append(fixed_path_traveler(args, fixed_path, node_origin_dict, node_distances, costs, instance))
+        each_path_costs.append(fixed_path_traveler(args, fixed_path, node_origin_dict, node_distances, costs, instance, instance_list))
     # each_path_costs = [path, total_distance, travel_time_costs, operating_costs, total_costs]
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = pumutation_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
     # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
@@ -145,7 +145,7 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
 
 
 
-def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, instance):
+def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, instance, instance_list):
     # 주어진 filtered_fixed_paths 를 그대로 따라가면서 cost, elapsed_time, distances 게산
     unit_cost, init_cost, wait_cost, delay_cost = costs
     elapsed_time, arrival_time = 0, 0
@@ -258,8 +258,11 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     operating_costs = ( init_cost + unit_cost * total_distance) - fare # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     # OD에 따라 변경
-    not_service_costs = max((17 -on_bus_demand)*1*(10*wait_cost+15*delay_cost),0)
-    #not_service_costs = 0
+    # not_service_costs = max( len(args.disabled_customer) * 1 * (10 * wait_cost + 15 * delay_cost) , 0) # 안탄사람에 대한 비용
+    not_service_costs = 0
+    for not_serviced_cust in args.disabled_customer:
+        not_service_costs += instance[instance_list[not_serviced_cust]]['service_time'] + instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
+    
     total_costs = (travel_time_costs + operating_costs  + not_service_costs) # 찐막 cost
 
     return_dic = {

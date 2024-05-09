@@ -58,7 +58,7 @@ def args_setting(args):
     makedirs(os.path.join(args.home, args.log_dir))
     makedirs(args.log_dir)
 
-    if args.debug : args.n_gen, args.pop_size = 1, 50
+    if args.debug : args.n_gen, args.pop_size = 2, 50
     return args
 
 def makedirs(path):
