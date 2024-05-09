@@ -37,7 +37,15 @@ def get_args():
     parser.add_argument('--final_destination_list', type=list, default=[-1,])
     parser.add_argument('--first_list', type=list, default=[0,])
 
+    # Random 
+    # random_distance_ratio, random_slow_ratio, random_slow_distance_ratio_1, random_slow_distance_ratio_2
+    parser.add_argument('--random_distance_ratio', type=float, default=0.1) # 10%의 확률로 저감할지 결정
+    parser.add_argument('--random_slow_ratio', type=float, default=0.1) # 10%확률로 저감시 얼마나 저감할지 결정
+    parser.add_argument('--random_slow_distance_ratio_1', type=float, default=0.1) # 90%확률로 저감시 속도의 10%만큼 저하
+    parser.add_argument('--random_slow_distance_ratio_2', type=float, default=0.2) # 10%확률로 저감시 속도의 20%만큼 저하
     
+    parser.add_argument('--vehicle_avg_speed', type=int, default=20 , help="차량들의 평균적인 속도 (km/h) ")
+
     parser.add_argument('--detour_rate_threshold', type=float, default=100)
     parser.add_argument('--fare_list', type=float, default=1450)
 

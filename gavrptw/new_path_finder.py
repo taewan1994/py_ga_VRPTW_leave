@@ -3,7 +3,7 @@ from itertools import permutations, combinations
 from copy import deepcopy
 import time
 from loguru import logger
-
+import random
 
 
 def new_path_find(args, sub_route, instance, instance_list, costs):
@@ -165,7 +165,20 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
     for path_idx, now_node in enumerate(path[1:]):
         total_distance += node_distances[last_node][now_node]
-        arrival_time += elapsed_time + 3* node_distances[last_node][now_node]
+        arrival_time += elapsed_time
+        # # random_distance_ratio, random_slow_ratio, random_slow_distance_ratio_1, random_slow_distance_ratio_2
+        random_slow_ratio = random.uniform(0, 1)
+        if random_slow_ratio > args.random_distance_ratio: # 정상일때
+            slow_ratio = 1
+        else: # 랜덤 시작 
+            random_slow_dist_ratio = random.uniform(0, 1)
+            if random_slow_dist_ratio > args.random_slow_ratio: # 저감 시 90%확률로 속도10%저감 
+                slow_ratio = 1 - args.random_slow_distance_ratio_1
+            else:                                               # 저감 시 10% 확률로 20% 저감
+                slow_ratio = 1 - args.random_slow_distance_ratio_2
+        arrival_time += (node_distances[last_node][now_node] * 60 / (args.vehicle_avg_speed * slow_ratio))
+
+
         elapsed_time = 0
         sub_mean_detour_ratio = 0
         number_of_customers = 0
@@ -177,12 +190,12 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
             for now_node_customers in node_destination_dict[now_node]: # 내리기 시작
                 # on_bus_demand -= now_node_customers['demand']
                 # 내가 direct로 가는것보다 돌아감으로 인해 발생하는 costs
-                arrival_time - now_node_customers['direct_dest_arrival_time']
+
                 #total_detoured_costs += now_node_customers['demand'] * delay_cost * max(arrival_time - (elapsed_time + now_node_customers['direct_dest_arrival_time']), 0)
 
                 pick_up = now_node_customers['origin']
                 drop_off = now_node_customers['destination']
-                total_detoured_costs += now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance'])*3
+                total_detoured_costs += now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
                 # direct_distance = node_distances[pick_up][drop_off]
                 # detour_distance = total_distance - node_distances[]
 
