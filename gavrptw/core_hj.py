@@ -56,6 +56,7 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
     for sub_route in routes: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
 
         temp = new_path_find(args, sub_route, instance, instance_list, costs)
+        sub_route_distance, sub_route_costs, on_bus_demand, mean_detour_ratio = 0, 0, 0, 0
         if temp:
             # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs = temp
             # path, sub_route_distance, travel_time_costs, operating_costs, sub_route_costs, total_wait_costs, total_detoured_costs, on_bus_demand = temp 
@@ -68,9 +69,9 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
             on_bus_demand = temp['on_bus_demand']
             mean_detour_ratio = temp['mean_detour_ratio']
         # Update total cost
-        print(sub_route)
+        # print(sub_route)
         total_cost = total_cost + sub_route_costs
-        print(sub_route, "문제없음")
+        # print(sub_route, "문제없음")
         total_distance += sub_route_distance
         on_bus_demand += on_bus_demand
     # 차량 수에 따른 패널티 부과
