@@ -104,10 +104,13 @@ def text2json(customize=False):
                             'x': float(values[1]),
                             'y': float(values[2]),
                         },
+
                         'demand': float(values[3]),
                         'ready_time': float(values[4]),
                         'due_time': float(values[5]),
                         'service_time': float(values[6]),
+                        'taxi_penalty': float(values[8]),
+                        'bus_penalty': float(values[9])
                     }
                 # elif line_count == 11:
                 #     values = line.strip().split()
@@ -133,6 +136,8 @@ def text2json(customize=False):
                         'ready_time': float(values[4]),
                         'due_time': float(values[5]),
                         'service_time': float(values[6]),
+                        'taxi_penalty': float(values[8]),
+                        'bus_penalty': float(values[9])
                     }
                     customer_count_temp += 1
         customers = ['depart_origin'] + [f'customer_{x}' for x in range(1, customer_count_temp+1)] + ['depart_dest'] # customer 1 부터 시작하는 이유: 0은 origin이니까
@@ -181,6 +186,7 @@ def text2json_new(customize=False, json_name=''):
                         'coordinates': {'x': float(values[1]), 'y': float(values[2]),},
                         'demand': int(values[3]), 'ready_time': float(values[4]),
                         'due_time': float(values[5]), 'service_time': float(values[6]),
+                        'bus_penalty':float(values[9]), 'taxi_penalty': float(values[8]),
                         'destination': dest,
                     }
                     if origin==0: # 0은 origin으로 처리

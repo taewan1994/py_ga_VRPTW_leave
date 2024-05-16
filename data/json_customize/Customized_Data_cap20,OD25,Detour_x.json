@@ -8,7 +8,8 @@
         "destination": 99999,
         "due_time": 31.0,
         "ready_time": 0.0,
-        "service_time": 0.0
+        "service_time": 0.0,
+        "not_served_cost": 19983.4
     },
     "customer_100010": {
         "coordinates": {
@@ -19,7 +20,8 @@
         "destination": 10,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.1
+        "service_time": 0.1,
+        "not_served_cost": 19983.4
     },
     "customer_10009": {
         "coordinates": {
@@ -30,7 +32,8 @@
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.1
+        "service_time": 0.1,
+        "not_served_cost": 19983.4
     },
     "customer_100099999": {
         "coordinates": {
@@ -41,7 +44,8 @@
         "destination": 99999,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 19983.4
     },
     "customer_20009": {
         "coordinates": {
@@ -52,7 +56,8 @@
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 19088.4
     },
     "customer_200099999": {
         "coordinates": {
@@ -63,7 +68,8 @@
         "destination": 99999,
         "due_time": 16.0,
         "ready_time": 1.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 19088.4
     },
     "customer_300010": {
         "coordinates": {
@@ -74,7 +80,8 @@
         "destination": 10,
         "due_time": 17.0,
         "ready_time": 2.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 16403.4
     },
     "customer_30009": {
         "coordinates": {
@@ -85,7 +92,8 @@
         "destination": 9,
         "due_time": 15.0,
         "ready_time": 0.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 16403.4
     },
     "customer_300099999": {
         "coordinates": {
@@ -96,7 +104,8 @@
         "destination": 99999,
         "due_time": 16.0,
         "ready_time": 1.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 16403.4
     },
     "customer_40009": {
         "coordinates": {
@@ -107,7 +116,8 @@
         "destination": 9,
         "due_time": 23.0,
         "ready_time": 8.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 15060.9
     },
     "customer_400099999": {
         "coordinates": {
@@ -118,7 +128,8 @@
         "destination": 99999,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 15060.9
     },
     "customer_50009": {
         "coordinates": {
@@ -129,7 +140,8 @@
         "destination": 9,
         "due_time": 23.0,
         "ready_time": 8.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 10585.9
     },
     "customer_500099999": {
         "coordinates": {
@@ -140,7 +152,8 @@
         "destination": 99999,
         "due_time": 23.0,
         "ready_time": 8.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 10585.9
     },
     "customer_60009": {
         "coordinates": {
@@ -151,7 +164,8 @@
         "destination": 9,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 9243.4
     },
     "customer_600099999": {
         "coordinates": {
@@ -162,7 +176,8 @@
         "destination": 99999,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 9243.4
     },
     "customer_70009": {
         "coordinates": {
@@ -173,7 +188,8 @@
         "destination": 9,
         "due_time": 27.0,
         "ready_time": 12.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 12823.4
     },
     "customer_700099999": {
         "coordinates": {
@@ -184,7 +200,8 @@
         "destination": 99999,
         "due_time": 24.0,
         "ready_time": 9.0,
-        "service_time": 0.1
+        "service_time": 0.1,
+        "not_served_cost": 12823.4
     },
     "customer_800010": {
         "coordinates": {
@@ -195,7 +212,8 @@
         "destination": 10,
         "due_time": 30.0,
         "ready_time": 15.0,
-        "service_time": 0.1
+        "service_time": 0.1,
+        "not_served_cost": 9690.9
     },
     "customer_80009": {
         "coordinates": {
@@ -206,7 +224,8 @@
         "destination": 9,
         "due_time": 25.0,
         "ready_time": 10.0,
-        "service_time": 0.1
+        "service_time": 0.1,
+        "not_served_cost": 9690.9
     },
     "customer_800099999": {
         "coordinates": {
@@ -217,7 +236,8 @@
         "destination": 99999,
         "due_time": 27.0,
         "ready_time": 12.0,
-        "service_time": 0.05
+        "service_time": 0.05,
+        "not_served_cost": 9690.9
     },
     "customer_900010": {
         "coordinates": {
@@ -228,7 +248,8 @@
         "destination": 10,
         "due_time": 31.0,
         "ready_time": 0.0,
-        "service_time": 0.0
+        "service_time": 0.0,
+        "not_served_cost": 0
     },
     "customer_900099999": {
         "coordinates": {
@@ -239,7 +260,8 @@
         "destination": 99999,
         "due_time": 31.0,
         "ready_time": 0.0,
-        "service_time": 0.0
+        "service_time": 0.0,
+        "not_served_cost": 0
     },
     "depart_dest": {
         "coordinates": {
@@ -250,7 +272,8 @@
         "destination": 99999,
         "due_time": 31.0,
         "ready_time": 0.0,
-        "service_time": 0.0
+        "service_time": 0.0,
+        "not_served_cost": 0
     },
     "depart_origin": {
         "coordinates": {
@@ -261,7 +284,8 @@
         "destination": 9,
         "due_time": 30.0,
         "ready_time": 0.0,
-        "service_time": 0.0
+        "service_time": 0.0,
+        "not_served_cost": 0
     },
     "distance_matrix": [
         [

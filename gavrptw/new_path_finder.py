@@ -273,8 +273,10 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     # OD에 따라 변경
     # not_service_costs = max( len(args.disabled_customer) * 1 * (10 * wait_cost + 15 * delay_cost) , 0) # 안탄사람에 대한 비용
     not_service_costs = 0
-    for not_serviced_cust in args.disabled_customer:
-        not_service_costs += instance[instance_list[not_serviced_cust]]['service_time'] + instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
+    if len(args.disabled_customer) == 0 : not_service_costs = 0
+    else:
+        for not_serviced_cust in args.disabled_customer:
+            not_service_costs += instance[instance_list[not_serviced_cust]]['not_served_cost'] #+ instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
     
     total_costs = (travel_time_costs + operating_costs  + not_service_costs) # 찐막 cost
 

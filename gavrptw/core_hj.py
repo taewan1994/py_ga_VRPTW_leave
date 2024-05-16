@@ -68,7 +68,9 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
             on_bus_demand = temp['on_bus_demand']
             mean_detour_ratio = temp['mean_detour_ratio']
         # Update total cost
+        print(sub_route)
         total_cost = total_cost + sub_route_costs
+        print(sub_route, "문제없음")
         total_distance += sub_route_distance
         on_bus_demand += on_bus_demand
     # 차량 수에 따른 패널티 부과
