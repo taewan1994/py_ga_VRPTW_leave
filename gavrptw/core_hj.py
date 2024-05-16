@@ -136,7 +136,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     toolbox = base.Toolbox()
     # Attribute generator
     ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
-    try: # HJ: cluster 관련 origin 처리코드
+    try: # HJ: cluster 관련 origin 처리코드 여기야여기!
         for key in ind_list:
             instance[key]['origin'] = int(key.split('_')[-1].split('0')[0])
             instance[key]['cluster'] = int(key.split('_')[-1].split('0')[1])
