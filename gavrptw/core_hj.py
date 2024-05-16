@@ -53,8 +53,9 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
     total_cost, total_distance = 0, 0
     routes = ind2route(args, individual, instance, instance_list, costs)
     max_vehicle = instance['max_vehicle_number']
+    args.random_distance_onoff = False
     for sub_route in routes: # sub_route 별 최단경로 뽑고, 그것의 total_cost 계산 필요 --> 이후부분은 GA를 믿어보쟈 @_@ !!
-
+        # sub_route = [18, 2, 14, 0, 1] # 극약처방 debug
         temp = new_path_find(args, sub_route, instance, instance_list, costs)
         sub_route_distance, sub_route_costs, on_bus_demand, mean_detour_ratio = 0, 0, 0, 0
         if temp:
@@ -75,12 +76,15 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
         total_distance += sub_route_distance
         on_bus_demand += on_bus_demand
     # 차량 수에 따른 패널티 부과
-        total_cost = total_cost
 
+
+        # if total_cost == 0 :
+        #    total_cost = 100000000
     if on_bus_demand < instance['vehicle_capacity']*0.8 * len(routes):
-        fitness = 1.0 / total_cost*0.00000000000001
+        fitness = 1.0 / total_cost * 0.00000000000001
     else: fitness = 1.0 / total_cost
     #fitness = 1.0 / total_distance
+    args.random_distance_onoff = True
     return (fitness, )
 
 
@@ -132,8 +136,13 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     toolbox = base.Toolbox()
     # Attribute generator
     ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
-    for key in ind_list:
-        instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
+    try: # HJ: cluster 관련 origin 처리코드
+        for key in ind_list:
+            instance[key]['origin'] = int(key.split('_')[-1].split('0')[0])
+            instance[key]['cluster'] = int(key.split('_')[-1].split('0')[1])
+    except:
+        for key in ind_list:
+            instance[key]['origin'] = int(key.split('_')[1].split('000')[0]) # customer_10000999 이런식으로 customer 쓸 때 코드
     ind_size = len(ind_list) # customer_X 의 개수 전체
     # toolbox.register('indexes', random.sample, range(1, ind_size + 1), ind_size) # 개수 ?? 여기서 뭔가 처리하는듯함
     toolbox.register('indexes', random.sample, range(0, ind_size ), ind_size) # individuals 에 들어있는 숫자 범위 ?? 여기서 뭔가 처리하는듯함
@@ -180,6 +189,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     # Begin the evolution
     start_time = time.time()
     for gen in range(n_gen):
+        args.random_distance_onoff = True
         logger.info(f"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
         logger.info(f"----------------------------------------------------------")
         logger.info(f"@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
@@ -237,6 +247,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         fixed_total_cost = 0
         best_sub_paths = []
         sub_fare = 0
+        args.random_distance_onoff = False # 랜덤성 제거하고 best route 뽑기
         best_route = ind2route(args, best_ind, instance, ind_list, costs)
         for idx_best, best_sub_route in enumerate(best_route):
             temp = new_path_find(args, best_sub_route, instance, ind_list, costs)
@@ -261,6 +272,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
                 logger.info(f"sub_route_pure_Operation_Cost: {total_cost - args.fare_list * sub_route_people(best_sub_route, instance, ind_list) - sub_route_detoured_costs}")
                 logger.info(f"not_serviced_cost: {not_service_costs}")
                 #logger.info(f"disabled_customer: {disabled_customer}")
+        args.random_distance_onoff = True
         logger.info(f"Total_Cost: {total_cost}") # , if 0 mean 아직 generation이 제대로 뻗어나가지못해 나온 path가 없는듯함..
 
         if len(generation_break_checker)>100 and sum(generation_break_checker[-4:])//len(generation_break_checker[-4:]) * 0.98 < total_cost:
@@ -277,6 +289,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
                 'std_fitness': std,
             }
             csv_data.append(csv_row)
+    args.random_distance_onoff = False # 랜덤성 제거
     logger.info('-- End of (successful) evolution --')
     best_ind = tools.selBest(pop, 1)[0]
     # Get Best Individuals 
@@ -293,6 +306,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     Total_distance = 0
     Total_not_service_costs = 0
     Total_fare = 0
+    Total_route_loaded_people = 0
 
     fixed_total_cost=0
     best_route = ind2route(args, best_ind, instance, ind_list, costs)
@@ -324,6 +338,8 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         for i in ind_list:
             if i not in best_sub_route:
                 disabled_customer_set.append(i)
+        sub_route_loaded_people = sub_route_people(best_sub_route, instance, ind_list)
+        Total_route_loaded_people += sub_route_loaded_people
 
         logger.info(f"Sub_Route_{idx_best}: {best_sub_route}, Cost: {sub_route_costs}")
         logger.info(f"Sub_Path_{idx_best}: {  ' -> '.join(list(map(str, path))) }")
@@ -333,7 +349,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
         logger.info(f"sub_route_Operation_Cost: {operating_costs+(args.fare_list * sub_route_people(best_sub_route, instance, ind_list))}")
         logger.info(f"sub_route_mean_detour_ratio: {mean_detour_ratio}")
         logger.info(f"sub_route_pure_Operation_Cost: {total_cost + args.fare_list * sub_route_people(best_sub_route, instance, ind_list) -sub_route_detoured_costs}")
-        logger.info(f"sub_route_Loaded_people_count: {sub_route_people(best_sub_route, instance, ind_list)}")
+        logger.info(f"sub_route_Loaded_people_count: {sub_route_loaded_people}")
         logger.info(f"Sub_Route_fare: { args.fare_list * sub_route_people(best_sub_route, instance, ind_list)}")
         logger.info(f"Total_not_serviced_cost: {not_service_costs}")
         logger.info(f"ind_list: {ind_list}\n")
@@ -343,7 +359,7 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     logger.info(f"Route_Total_wait Cost: {total_wait_cost}")
     logger.info(f"Route_Total_detour Cost: {total_detour_cost}")
     logger.info(f"Route_Total_operating Cost: {total_operating_cost + Total_fare}")
-    # logger.info(f"Route_Total_Demand: {total_loaded_count}")
+    logger.info(f"Route_Total_Demand: {Total_route_loaded_people}")
     logger.info(f"Route_Total_Distance: {Total_distance}")
     logger.info(f"not_serviced_cost: {Total_not_service_costs}")
     logger.info(f"Total_fare: {Total_fare}")

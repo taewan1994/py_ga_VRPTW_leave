@@ -131,7 +131,8 @@ def ind2route(args, individual, instance, instance_list, costs):
     idx = 0
 
     # For test
-    #individual = [9, 15, 10, 16, 21, 3, 20, 8, 19, 17, 2, 1, 18, 5, 0, 7, 13, 4, 6]
+    #individual = [60, 15, 68, 2, 25, 18, 28, 12, 1, 65, 6, 62, 64, 27, 71, 72, 20]
+
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
         if check_add_subroute(args, sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):

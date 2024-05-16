@@ -39,6 +39,7 @@ def get_args():
 
     # Random 
     # random_distance_ratio, random_slow_ratio, random_slow_distance_ratio_1, random_slow_distance_ratio_2
+    parser.add_argument('--random_distance_onoff', type=bool, default=True)  # 랜덤성 부여 - 제거
     parser.add_argument('--random_distance_ratio', type=float, default=0.1) # 10%의 확률로 저감할지 결정
     parser.add_argument('--random_slow_ratio', type=float, default=0.1) # 10%확률로 저감시 얼마나 저감할지 결정
     parser.add_argument('--random_slow_distance_ratio_1', type=float, default=0.1) # 90%확률로 저감시 속도의 10%만큼 저하
@@ -149,22 +150,22 @@ def main(args = None):
     gc.collect()
 
 
-def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
-    import os
-    from gavrptw import BASE_DIR
-    from gavrptw.utils_hj import load_instance
-
-    json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
-    json_file = os.path.join(json_data_dir, f'{instance_name}.json')
-    instance = load_instance(json_file=json_file)
-    if instance is None: return
-    # costs = [unit_cost, init_cost, wait_cost, delay_cost]
-    # Attribute generator
-    ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
-
-    for key in ind_list:
-        instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
-    ind_size = len(ind_list) # customer_X 의 개수 전체
+# def get_Fixed_route_cost(instance_name, costs): # 나중을 위한 코드
+#     import os
+#     from gavrptw import BASE_DIR
+#     from gavrptw.utils_hj import load_instance
+#
+#     json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
+#     json_file = os.path.join(json_data_dir, f'{instance_name}.json')
+#     instance = load_instance(json_file=json_file)
+#     if instance is None: return
+#     # costs = [unit_cost, init_cost, wait_cost, delay_cost]
+#     # Attribute generator
+#     ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
+#
+#     for key in ind_list:
+#         instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
+#     ind_size = len(ind_list) # customer_X 의 개수 전체
 
 def main_starter():
     # instance_name=['Customized_Data_7x7_OD_50,1to9', 'Customized_Data_tw2_sample_7x7_route_2_fixed']
@@ -173,11 +174,11 @@ def main_starter():
     #detour_rate_threshold_list = [1.0]
 
 
-    args = get_args()
-    args.instance_name = 'Customized_Data_cap20,od50,Detour_x'
+    args = get_args()   # Customized_Data_cap20,07-0730,Detour_x.json
+    args.instance_name = 'Customized_Data_cap20,07-0730,Detour_x'
     #args.detour_rate_threshold = 1.2
-    #args.final_destination_list = [-1, 9, 10,11,12,13]
-    args.final_destination_list = [-1, 9, 10]
+    args.final_destination_list = [-1, 9, ]
+    #args.final_destination_list = [-1, 9, 10]
     args.first_list = [0,1, 2, 3]
     main(args)
     gc.collect()

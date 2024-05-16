@@ -181,7 +181,7 @@ def text2json_new(customize=False, json_name=''):
             else:
                 values = line.strip().split()
                 if values:
-                    origin, dest = int(values[0]), int(values[7])
+                    origin, dest, time, cluster = int(values[0]), int(values[7]), int(values[4]), int(values[10])
                     temp = {
                         'coordinates': {'x': float(values[1]), 'y': float(values[2]),},
                         'demand': int(values[3]), 'ready_time': float(values[4]),
@@ -200,7 +200,8 @@ def text2json_new(customize=False, json_name=''):
                         customers 각 Node(버스정류장)에 도착한 demand 만큼의 사람들이며,이들은 각각의 destination을 갖음.
                         customers 는 Node에 다른시간에 도착할 수 있으며(READY TIME), 이 때 Node는 origin이 될 수도 있고, 각각의 Node number가 될 수 있음. 
                         '''
-                        json_data[f'customer_{int(origin)}000{int(dest)}'] = temp
+                        #json_data[f'customer_{int(origin)}000{int(dest)}'] = temp
+                        json_data[f'customer_{int(origin)}0{int(cluster)}0{int(dest)}'] = temp
                         json_data_for_distance[f'customer_{int(origin)}'] = temp
                         # json_data_for_distance[f'customer_{int(dest)}'] = temp
                         customer_count.add(origin)

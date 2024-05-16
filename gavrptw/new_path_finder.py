@@ -21,11 +21,21 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     total_service_time = 0
 
     # TODO FOR TEST
-    # sub_route = [0,1,3,5,7]
+    #sub_route = [60, 15, 68, 2, 25, 18, 28, 12, 1, 65, 6, 62, 64, 27, 71, 72, 20]
+
     # TODO END
     for idx, instance_idx in enumerate(sub_route): # 먼저 sub_route 에 존재하는 customer에 대한 origin, destination 처리
         inst = instance_list[instance_idx] # "customer_10003={,,,}", "customer_20004" ,,, 들이 나올예정
-        ori, dest = list(map(int, inst.split('_')[-1].split('000')))
+        #ori, dest = list(map(int, inst.split('_')[-1].split('0000')))
+        # numbers = list(map(int, inst.split('_')[-1]))
+        # first_zero_index = numbers.index(0)
+        # second_zero_index = numbers.index(0,first_zero_index+1)
+
+        # ori는 첫 번째 '0' 앞의 숫자들로 설정
+        ori = int(instance[inst]['origin']) # int(''.join(map(str, numbers[:first_zero_index])))
+        # dest는 두 번째 '0' 뒤의 숫자들로 설정
+        dest = int(instance[inst]['destination']) # int(''.join(map(str, numbers[second_zero_index + 1:])))
+
         node_origins.add(ori)
         node_destinations.add(dest if dest!=99999 else -1)
         node_destinations_permut.append(dest if dest!=99999 else -1)
@@ -51,12 +61,13 @@ def new_path_find(args, sub_route, instance, instance_list, costs):
     if 1 in all_nodes:
         all_nodes.discard(1)
         permutation_nodes = list(all_nodes)
+
         if permutation_nodes:
             permuted_nodes=list(permutations(permutation_nodes, len(permutation_nodes)))
             # print(len(permuted_nodes))
 
             for i in range(len(permuted_nodes)):
-                permuted_nodes[i] = (0,1) + permuted_nodes[i] + (-1,)
+                permuted_nodes[i] = (0,1) + permuted_nodes[i] + ( -1,)
         else: permuted_nodes=[(0,1,-1)]
     else:
         permutation_nodes = list(all_nodes)
@@ -129,8 +140,8 @@ def node_permutation_constraint(args, permuted_nodes, node_origins, node_destina
         # else: continue
         for idx, i in enumerate(x): # 한번 방문했던곳을 다시 방문하는지 check 하고 거르는 코드 
             now_visited = x[:idx]
-            should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]]
-            if list(filter(lambda x: x not in now_visited, should_visited_nodes)):
+            should_visited_nodes = [nnn['origin'] for nnn in node_destination_dict[i]] # destination 에 속하는 녀석들의 origin 모음집
+            if list(filter(lambda x: x not in now_visited  , should_visited_nodes)): # 먼저 들렸어야하는 origin 중 should_nodes에 없는게 하나라도 있다면! -> kidnap_break
                  kidnap_break = False # Remove kidnapping
                  break
         if kidnap_break == False:
@@ -167,8 +178,10 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
         total_distance += node_distances[last_node][now_node]
         arrival_time += elapsed_time
         # # random_distance_ratio, random_slow_ratio, random_slow_distance_ratio_1, random_slow_distance_ratio_2
+
+
         random_slow_ratio = random.uniform(0, 1)
-        if random_slow_ratio > args.random_distance_ratio: # 정상일때
+        if random_slow_ratio > args.random_distance_ratio or args.random_distance_onoff == False: # 정상일때
             slow_ratio = 1
         else: # 랜덤 시작 
             random_slow_dist_ratio = random.uniform(0, 1)
@@ -276,9 +289,10 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     if len(args.disabled_customer) == 0 : not_service_costs = 0
     else:
         for not_serviced_cust in args.disabled_customer:
-            not_service_costs += instance[instance_list[not_serviced_cust]]['not_served_cost'] #+ instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
+            not_service_costs += instance[instance_list[not_serviced_cust]]['taxi_penalty'] #+ instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
     
     total_costs = (travel_time_costs + operating_costs  + not_service_costs) # 찐막 cost
+    #if total_costs ==0 : print(path, now_node)
 
     return_dic = {
         'path': path, 'total_distance': total_distance, 'travel_time_costs':travel_time_costs, 'operating_costs':operating_costs, 'total_costs':total_costs,
