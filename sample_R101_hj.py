@@ -174,7 +174,7 @@ def main_starter():
     #detour_rate_threshold_list = [1.0]
 
 
-    args = get_args()   # Customized_Data_cap20,07-0730,Detour_x.json
+    args = get_args()   # Customized_Data_cap20,to_line1,07-0730,Detour_x.json
     args.instance_name = 'Customized_Data_cap20,07-0730,Detour_x'
     #args.detour_rate_threshold = 1.2
     args.final_destination_list = [-1, 9, ]
