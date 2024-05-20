@@ -131,7 +131,7 @@ def ind2route(args, individual, instance, instance_list, costs):
     idx = 0
 
     # For test
-    #individual = [60, 15, 68, 2, 25, 18, 28, 12, 1, 65, 6, 62, 64, 27, 71, 72, 20]
+    #individual = [18, 22 ,3]
 
     while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
@@ -157,7 +157,7 @@ def ind2route(args, individual, instance, instance_list, costs):
 
     #if sub_route != []: route.append(sub_route)
     if sub_route != []:
-        if vehicle_load >= vehicle_capacity*0.8: 
+        if vehicle_load >= vehicle_capacity*0.9:
             route.append(sub_route) 
         else:
             # TW: 용량이 80만큼 안찼다면, 아까의 disabled_customer를 가져와서 하나씩 채워보는 코드를 작성해놓음
@@ -165,23 +165,50 @@ def ind2route(args, individual, instance, instance_list, costs):
             while idx < len(args.disabled_customer) :
                 if check_add_subroute(args, sub_route, instance, args.disabled_customer[idx], instance_list, costs):
                     sub_route.append(args.disabled_customer[idx])
-
                 idx+=1
             route.append(sub_route)
         
-        # 차량 대수 조정 -> 2대로 하기 위해서 
-        if len(route) == 1:
+
+        while args.disabled_customer != []:
+        #while len(args.disabled_customer) <= len(individual)*0 :
             idx = 0
             sub_route = []
             vehicle_load = 0
-            while idx < len(args.disabled_customer) :
+            while idx < len(args.disabled_customer) and vehicle_load < vehicle_capacity * 0.9:
+
                 if check_add_subroute(args, sub_route, instance, args.disabled_customer[idx], instance_list, costs):
                     sub_route.append(args.disabled_customer[idx])
                     vehicle_load += instance[instance_list[individual[idx]]]['demand']
                     args.disabled_customer.remove(args.disabled_customer[idx])
-                idx +=1
+                else: idx +=1
             route.append(sub_route)
-        ##
+
+                    #if vehicle_load >= vehicle_capacity * 0.8:
+                    #    route.append(sub_route)
+                    #else:
+                    #    # TW: 용량이 80만큼 안찼다면, 아까의 disabled_customer를 가져와서 하나씩 채워보는 코드를 작성해놓음
+                    #    idx = 0
+                    #    while idx < len(args.disabled_customer) :
+                    #        if check_add_subroute(args, sub_route, instance, args.disabled_customer[idx], instance_list, costs):
+                    #            sub_route.append(args.disabled_customer[idx])
+                    #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+                    #            args.disabled_customer.remove(args.disabled_customer[idx])
+                    #        idx+=1
+            #route.append(sub_route)
+
+        # 차량 대수 조정 -> 2대로 하기 위해서
+        #if len(route) == 1:
+        #    idx = 0
+        #    sub_route = []
+        #    vehicle_load = 0
+        #    while idx < len(args.disabled_customer) :
+        #        if check_add_subroute(args, sub_route, instance, args.disabled_customer[idx], instance_list, costs):
+        #            sub_route.append(args.disabled_customer[idx])
+        #            vehicle_load += instance[instance_list[individual[idx]]]['demand']
+        #            args.disabled_customer.remove(args.disabled_customer[idx])
+        #        idx +=1
+        #    route.append(sub_route)
+        ###
         #if len(route) == 2:
         #    idx = 0
         #    sub_route = []
@@ -193,7 +220,7 @@ def ind2route(args, individual, instance, instance_list, costs):
         #            args.disabled_customer.remove(args.disabled_customer[idx])
         #        idx +=1
         #    route.append(sub_route)
-
+#
         #if len(route) == 3:
         #    idx = 0
         #    sub_route = []

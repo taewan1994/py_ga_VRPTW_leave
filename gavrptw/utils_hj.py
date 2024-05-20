@@ -201,7 +201,7 @@ def text2json_new(customize=False, json_name=''):
                         customers 는 Node에 다른시간에 도착할 수 있으며(READY TIME), 이 때 Node는 origin이 될 수도 있고, 각각의 Node number가 될 수 있음. 
                         '''
                         #json_data[f'customer_{int(origin)}000{int(dest)}'] = temp
-                        json_data[f'customer_{int(origin)}0{int(cluster)}0{int(dest)}'] = temp
+                        json_data[f'customer_{int(origin)}_{int(cluster)}_{int(dest)}'] = temp
                         json_data_for_distance[f'customer_{int(origin)}'] = temp
                         # json_data_for_distance[f'customer_{int(dest)}'] = temp
                         customer_count.add(origin)

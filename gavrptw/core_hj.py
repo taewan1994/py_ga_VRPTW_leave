@@ -6,7 +6,7 @@ import os
 import io
 import random
 from csv import DictWriter
-
+import re
 from . import BASE_DIR
 from .utils_hj import make_dirs_for_file, exist, load_instance, merge_rules
 from .ind2route_code import ind2route, get_fixed_route_result
@@ -78,11 +78,12 @@ def eval_vrptw( individual, args=None, instance=None, unit_cost=1.0, init_cost=0
     # 차량 수에 따른 패널티 부과
 
 
-        # if total_cost == 0 :
-        #    total_cost = 100000000
+    if total_cost == 0 :
+       total_cost = 10000000
     if on_bus_demand < instance['vehicle_capacity']*0.8 * len(routes):
         fitness = 1.0 / total_cost * 0.00000000000001
     else: fitness = 1.0 / total_cost
+    #fitness = 1.0 / total_cost
     #fitness = 1.0 / total_distance
     args.random_distance_onoff = True
     return (fitness, )
@@ -138,8 +139,8 @@ def run_gavrptw(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost
     ind_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
     try: # HJ: cluster 관련 origin 처리코드 여기야여기! 진짜여기야!
         for key in ind_list:
-            instance[key]['origin'] = int(key.split('_')[-1].split('0')[0])
-            instance[key]['cluster'] = int(key.split('_')[-1].split('0')[1])
+            instance[key]['origin'] = int(key.split('_')[1])
+            instance[key]['cluster'] = int(key.split('_')[2])
     except:
         for key in ind_list:
             instance[key]['origin'] = int(key.split('_')[1].split('000')[0]) # customer_10000999 이런식으로 customer 쓸 때 코드

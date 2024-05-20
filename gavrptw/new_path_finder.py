@@ -237,9 +237,10 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
             for now_node_customers in node_origin_dict[now_node]: # 태우기 시작
                 #due_time = 0
                 # 내가 ready 한 시간보다 차량이 늦게와서 발생하는 costs
-                if now_node_customers['ready_time'] * 0.9 > arrival_time:
-                    return []
-                total_wait_costs += now_node_customers['demand'] * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
+                #if now_node_customers['ready_time'] * 0.9 > arrival_time:
+                #    return []
+                #total_wait_costs += now_node_customers['demand'] * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
+                total_wait_costs += now_node_customers['demand'] * wait_cost * abs(arrival_time - now_node_customers['ready_time'])
                 elapsed_time1 = 0
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
                     elapsed_time1 += now_node_customers1['service_time']
@@ -271,6 +272,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
         # 용량조건 and due_time 조건 and
         # if instance['vehicle_capacity'] < on_bus_demand or node_distances[now_node][-1] + due_time > instance['depart_dest']['due_time'] :
 
+        instance['depart_dest']['due_time'] = 100
         if instance['vehicle_capacity'] > on_bus_demand:
             if node_distances[now_node][-1] + due_time < instance['depart_dest']['due_time'] : last_node = now_node
             else: return []
