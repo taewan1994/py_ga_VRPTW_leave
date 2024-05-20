@@ -28,10 +28,10 @@ def get_args():
     parser.add_argument('--log_name', type=str, default='veh1, cap50, detour0.4-0.6')
     parser.add_argument('--instance_name', type=str, default='Customized_Data_7x7_OD_50,1to9')
     #25인승 = 1037, 40인승 = 1699
-    parser.add_argument('--unit_cost', type=float, default=1037)
+    parser.add_argument('--unit_cost', type=float, default=523620)
     # 25인승 = 24353/1일, 40인승 = 60883/1일 (현대자동차): 초기가액(8천만, 2억) / 9년 / 365
     # 20인승 기준 고정비: 523,620 /1일, 변동비: 48.25 / 1분 # 40인승(1.67배) 고정비:  874,445 / 1일, 변동비: 80.58
-    parser.add_argument('--init_cost', type=float, default=24353)
+    parser.add_argument('--init_cost', type=float, default=48.25)
     parser.add_argument('--wait_cost', type=float, default=819.8)
     parser.add_argument('--delay_cost', type=float, default=447.5)
     # IVTT = 447.5 , 1.832 / 1.416
@@ -176,38 +176,38 @@ def main_starter():
 
 
     args = get_args()   # Customized_Data_cap20,to_line1,07-0730,Detour_x.json
-    args.instance_name = 'Customized_Data_cap20,0700-0730_to_byungjum,Detour_x'
-    #args.detour_rate_threshold = 1.2
-    args.final_destination_list = [-1, 12, ]
+    args.instance_name = 'Customized_Data_cap20,0700-0730_to_byungjum_allstop,Detour_x'
+    args.detour_rate_threshold = 1.2
+    args.final_destination_list = [-1, 12,10,11 ]
     #args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0,1,  ]
+    args.first_list = [0,1, 2,6 ]
     main(args)
     gc.collect()
 #
     args = get_args()   # Customized_Data_cap20,to_line1,07-0730,Detour_x.json
-    args.instance_name = 'Customized_Data_cap20,0730-0800_to_byungjum,Detour_x'
+    args.instance_name = 'Customized_Data_cap20,0730-0800_to_byungjum_allstop,Detour_x'
     #args.detour_rate_threshold = 1.2
-    args.final_destination_list = [-1, 12, ]
+    args.final_destination_list = [-1, 12, 10,11]
     #args.final_destination_list = [-1, 9, 10]
-    args.first_list = [0,1,  ]
+    args.first_list = [0,1, 2,6 ]
     main(args)
     gc.collect()
 #
 #
     ##
     args = get_args()
-    args.instance_name = 'Customized_Data_cap20,0700-0730_to_mangpo,Detour_x'
+    args.instance_name = 'Customized_Data_cap20,0700-0730_to_mangpo_allstop,Detour_x'
     #args.detour_rate_threshold = 1.2
-    args.final_destination_list = [-1, 12,]
-    args.first_list = [0, 1, ]
+    args.final_destination_list = [-1, 12,11,7]
+    args.first_list = [0, 1, 2,3]
     main(args)
     gc.collect()
     ##
     args = get_args()
-    args.instance_name = 'Customized_Data_cap20,0730-0800_to_mangpo,Detour_x'
+    args.instance_name = 'Customized_Data_cap20,0730-0800_to_mangpo_allstop,Detour_x'
     #args.detour_rate_threshold = 1.2
-    args.final_destination_list = [-1, 12]
-    args.first_list = [0, 1, ]
+    args.final_destination_list = [-1, 12,11,7]
+    args.first_list = [0, 1,2,3 ]
     main(args)
     #
     #args = get_args()
