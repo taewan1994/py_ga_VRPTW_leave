@@ -167,6 +167,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     fare = 0
     detour_rate = 0
     mean_detour_ratio = 0
+    fixed_path_cost=0
     updated_elapsed_time = 0
     total_costs, operating_costs = 0,0
     total_customer = 0
@@ -196,7 +197,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
         sub_mean_detour_ratio = 0
         number_of_customers = 0
         sum_detour_ratio =0
-
+        fixed_path_cost = 0
 
         elapsed_time1 = 0
         if now_node in node_destination_dict: # 해당 정류장에서 내리겠다는 사람이 있어야 내림
@@ -208,7 +209,16 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
                 pick_up = now_node_customers['origin']
                 drop_off = now_node_customers['destination']
-                total_detoured_costs += now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
+                travel_time_cost = now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
+                if travel_time_cost + now_node_customers['wait_time_cost'] < now_node_customers['bus_penalty'] * now_node_customers['demand']:
+                    total_detoured_costs += travel_time_cost
+                else:
+                    fixed_path_cost += now_node_customers['bus_penalty'] * now_node_customers['demand']
+                    total_wait_costs -= now_node_customers['wait_time_cost']
+                    on_bus_demand -= now_node_customers['demand']
+                    fare -= args.fare_list * now_node_customers['demand']
+                #total_detoured_costs += now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
+                temp_customer['travel_time_cost'] = now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
                 # direct_distance = node_distances[pick_up][drop_off]
                 # detour_distance = total_distance - node_distances[]
 
@@ -240,13 +250,14 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 #if now_node_customers['ready_time'] * 0.9 > arrival_time:
                 #    return []
                 #total_wait_costs += now_node_customers['demand'] * wait_cost * max(arrival_time - now_node_customers['ready_time'], 0)
-                total_wait_costs += now_node_customers['demand'] * wait_cost * abs(arrival_time - now_node_customers['ready_time'])
+                wait_time_cost = now_node_customers['demand'] * wait_cost * abs(arrival_time - now_node_customers['ready_time'])
+                total_wait_costs += wait_time_cost
                 elapsed_time1 = 0
                 for now_node_customers1 in node_origin_dict[now_node]: # 태우기 시작
                     elapsed_time1 += now_node_customers1['service_time']
                 on_bus_demand += now_node_customers['demand']
                 elapsed_time = now_node_customers['service_time']
-                due_time = arrival_time + elapsed_time
+                due_time = arrival_time + elapsed_time1
 
                 fare += args.fare_list * now_node_customers['demand']
                 temp_customer = deepcopy(now_node_customers)
@@ -262,6 +273,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                 node_destination_dict[now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1].append(temp_customer)
                 temp_customer['pick_up_distance'] = node_distances[last_node][now_node]
                 temp_customer['pick_up_distance'] = total_distance
+                temp_customer['wait_time_cost'] = wait_time_cost
 
                 #temp_customer['direct_distance'] =  node_distances[now_node_customers['origin']][now_node_customers['destination'] if now_node_customers['destination'] != 99999 else -1]
                 if now_node_customers['destination'] != 99999 and now_node_customers['destination'] != 9:
@@ -287,13 +299,15 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     #operating_costs =  (init_cost + unit_cost * total_distance) - fare  # 차량 한 대 당 기본 운행 비용 + 거리운행비용
     # OD에 따라 변경
     # not_service_costs = max( len(args.disabled_customer) * 1 * (10 * wait_cost + 15 * delay_cost) , 0) # 안탄사람에 대한 비용
-    not_service_costs = 0
-    if len(args.disabled_customer) == 0 : not_service_costs = 0
+    not_service_costs = fixed_path_cost
+    if len(args.disabled_customer) == 0 : not_service_costs = fixed_path_cost
     else:
         for not_serviced_cust in args.disabled_customer:
-            not_service_costs += instance[instance_list[not_serviced_cust]]['taxi_penalty'] #+ instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
+            #not_service_costs += instance[instance_list[not_serviced_cust]]['taxi_penalty'] #+ instance[instance_list[not_serviced_cust]]['due_time']  # HJ: 이 부분의 service_time 과 같은 key값을 너가 만드는 데이터셋에서 바꿔주면 된다!
+            not_service_costs += instance[instance_list[not_serviced_cust]]['bus_penalty']
     
     total_costs = (travel_time_costs + operating_costs  + not_service_costs) # 찐막 cost
+    #total_costs = (travel_time_costs + operating_costs)
     #if total_costs ==0 : print(path, now_node)
 
     return_dic = {

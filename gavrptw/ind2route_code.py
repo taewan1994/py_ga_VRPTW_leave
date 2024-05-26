@@ -133,9 +133,9 @@ def ind2route(args, individual, instance, instance_list, costs):
     # For test
     #individual = [18, 22 ,3]
 
-    while idx < len(individual) : # sub_route로 묶을 customer의 list를 형성하는 과정
+    while idx < len(individual)  : # sub_route로 묶을 customer의 list를 형성하는 과정
         # if ind2route_old.check_add_subroute(sub_route, instance, individual[idx], instance_list):
-        if check_add_subroute(args, sub_route, instance, individual[idx], instance_list, costs): # and len(sub_route) < 0.6*len(individual):
+        if check_add_subroute(args, sub_route, instance, individual[idx], instance_list, costs):# and vehicle_load < 0.8 * vehicle_capacity:
             sub_route.append(individual[idx])
             vehicle_load += instance[instance_list[individual[idx]]]['demand']
         #route 개수를 n개로 하고 싶으면 n-1 기입
@@ -157,8 +157,8 @@ def ind2route(args, individual, instance, instance_list, costs):
 
     #if sub_route != []: route.append(sub_route)
     if sub_route != []:
-        if vehicle_load >= vehicle_capacity*0.9:
-            route.append(sub_route) 
+        if vehicle_load >= vehicle_capacity*0.1:
+            route.append(sub_route)
         else:
             # TW: 용량이 80만큼 안찼다면, 아까의 disabled_customer를 가져와서 하나씩 채워보는 코드를 작성해놓음
             idx = 0
@@ -169,13 +169,14 @@ def ind2route(args, individual, instance, instance_list, costs):
             route.append(sub_route)
         
 
-        while args.disabled_customer != []:
-        #while len(args.disabled_customer) <= len(individual)*0 :
+        #while args.disabled_customer != []:
+        #while len(args.disabled_customer) > len(individual)* 0.1 :
+        while len(route) < 4:
             idx = 0
             sub_route = []
             vehicle_load = 0
-            while idx < len(args.disabled_customer) and vehicle_load < vehicle_capacity * 0.9:
-
+            while idx < len(args.disabled_customer) and vehicle_load < vehicle_capacity * 0.9 :
+            #while vehicle_load < vehicle_capacity * 0.3:
                 if check_add_subroute(args, sub_route, instance, args.disabled_customer[idx], instance_list, costs):
                     sub_route.append(args.disabled_customer[idx])
                     vehicle_load += instance[instance_list[individual[idx]]]['demand']
