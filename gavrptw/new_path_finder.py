@@ -6,6 +6,76 @@ from loguru import logger
 import random
 
 
+def new_fixed_path_find(args, sub_route, instance, instance_list, costs):
+    unit_cost, init_cost, wait_cost, delay_cost = costs  # costs = [unit_cost, init_cost, wait_cost, delay_cost]
+    sub_route_cost, sub_route_distance = 0, 0
+    route = [0]
+    node_origin_dict, node_destination_dict = defaultdict(list), defaultdict(list)
+    dist_matrix = instance['distance_matrix']
+    node_origins, node_destinations = set(), set()
+    node_origins.add(0)  # 0번에서 출발하는 코스 default 추가
+    node_destinations.add(-1)
+    node_destinations_permut = list()
+    node_distances = defaultdict(dict)
+    total_service_time = 0
+
+    for idx, instance_idx in enumerate(sub_route):  # 먼저 sub_route 에 존재하는 customer에 대한 origin, destination 처리
+        inst = instance_list[instance_idx]  # "customer_10003={,,,}", "customer_20004" ,,, 들이 나올예정
+        # ori, dest = list(map(int, inst.split('_')[-1].split('0000')))
+        # numbers = list(map(int, inst.split('_')[-1]))
+        # first_zero_index = numbers.index(0)
+        # second_zero_index = numbers.index(0,first_zero_index+1)
+
+        # ori는 첫 번째 '0' 앞의 숫자들로 설정
+        ori = int(instance[inst]['origin'])  # int(''.join(map(str, numbers[:first_zero_index])))
+        # dest는 두 번째 '0' 뒤의 숫자들로 설정
+        dest = int(instance[inst]['destination'])  # int(''.join(map(str, numbers[second_zero_index + 1:])))
+
+        node_origins.add(ori)
+        node_destinations.add(dest if dest != 99999 else -1)
+        node_destinations_permut.append(dest if dest != 99999 else -1)
+        # sub_route_distance += instance[instance_list[instance_idx]]['service_time'] # 모든 서비스타임은 한번씩 미리 더해놔줘버림 (뒤에선 service time 고려하지 않음)
+        node_origin_dict[ori].append(instance[inst])
+        node_destination_dict[dest if dest != 99999 else -1].append(instance[inst])
+        total_service_time += instance[inst]['service_time']
+        pass
+
+    all_nodes = node_origins.union(node_destinations)
+    # make 각 node에서 모든 node 까지의 distance 미리 만들어놓기 (계산효율성)
+    for ori_all_nodes in all_nodes:
+        node_distances[ori_all_nodes] = {destination: dist_matrix[ori_all_nodes][destination] for destination in all_nodes}  # list(filter(lambda x: x != ori, all_nodes))
+
+    # Greedy shortest whole path algorithm
+    # [[[[[[[[[[[[[[[[[먼저 Origin 들에 대한 최단경로 생성]]]]]]]]]]]]]]]]]]]
+    # now_node=0 # 초기 출발은 0 에서 시작
+    # node_destinations_permut = list(filter(lambda x: x!= -1, node_destinations_permut)) + [-1]
+    # permutation_nodes = list(node_origins) + node_destinations_permut
+    all_nodes.discard(0)
+    all_nodes.discard(-1)
+    filtered_fixed_paths = [tuple(sorted(all_nodes))]
+    for i in range(len(filtered_fixed_paths)):
+        filtered_fixed_paths[i] = (0,) + filtered_fixed_paths[i] + (-1,)
+
+
+    each_path_costs = []
+    for fixed_path in filtered_fixed_paths:
+        each_path_costs.append(fixed_path_traveler(args, fixed_path, node_origin_dict, node_distances, costs, instance, instance_list))
+    # each_path_costs = [path, total_distance, travel_time_costs, operating_costs, total_costs]
+    # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = pumutation_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
+    # ori_path, ori_distance, ori_time_cost, ori_arrival_time,ori_elapsed_time = greedy_router(node_origin_dict, node_destination_dict, all_nodes, node_distances, costs=costs, destination_distances=dist_matrix[-1], instance=instance)
+    live_paths = list(filter(lambda x: x, each_path_costs))
+
+    #
+    if live_paths:
+        # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[1])  # Distance 기반 최소
+        # sorted_each_path_costs = sorted( live_paths , key=lambda x : x[-1]) # Cost 기반 최소
+        sorted_each_path_costs = sorted(live_paths, key=lambda x: x['total_costs'])  # Dic에서 찾아서 쓸 때
+        return sorted_each_path_costs[0]  # [path, total_distance, travel_time_costs, operating_costs, total_costs]
+    else:
+        return False
+
+
+
 def new_path_find(args, sub_route, instance, instance_list, costs):
     # 현재의 sub_route 로 받은 customer 들을 이용한 최단 경로루트 생성 및 cost 계산. 
     unit_cost, init_cost, wait_cost, delay_cost = costs # costs = [unit_cost, init_cost, wait_cost, delay_cost]
@@ -173,6 +243,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
     total_customer = 0
     total_ratio = 0
     node_destination_dict = defaultdict(list)
+    args.fixed_bus_passengers = []
     total_wait_costs, total_detoured_costs, total_operation_cost = 0,0,0 # 늦게 service받아서 발생한 cost들, 우회해서 발생한 costs들
 
     for path_idx, now_node in enumerate(path[1:]):
@@ -217,6 +288,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
                     total_wait_costs -= now_node_customers['wait_time_cost']
                     on_bus_demand -= now_node_customers['demand']
                     fare -= args.fare_list * now_node_customers['demand']
+                    args.fixed_bus_passengers.append(now_node_customers)
                 #total_detoured_costs += now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
                 temp_customer['travel_time_cost'] = now_node_customers['demand'] * delay_cost * (total_distance - now_node_customers['pick_up_distance']) * (60/args.vehicle_avg_speed)
                 # direct_distance = node_distances[pick_up][drop_off]
@@ -312,7 +384,7 @@ def fixed_path_traveler(args, path, node_origin_dict,  node_distances, costs, in
 
     return_dic = {
         'path': path, 'total_distance': total_distance, 'travel_time_costs':travel_time_costs, 'operating_costs':operating_costs, 'total_costs':total_costs,
-        'total_wait_costs':total_wait_costs, 'total_detoured_costs':total_detoured_costs, 'on_bus_demand':on_bus_demand, 'mean_detour_ratio':mean_detour_ratio, 'not_service_costs':not_service_costs
+        'total_wait_costs':total_wait_costs, 'total_detoured_costs':total_detoured_costs, 'on_bus_demand':on_bus_demand, 'mean_detour_ratio':mean_detour_ratio, 'not_service_costs':not_service_costs, 'fixed_bus_passengers': args.fixed_bus_passengers, 'disabled_customer': args.disabled_customer,
     }
     return return_dic
     # return [path, total_distance, travel_time_costs, operating_costs, total_costs, total_wait_costs, total_detoured_costs, on_bus_demand, mean_detour_ratio] 

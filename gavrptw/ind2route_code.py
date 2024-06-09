@@ -106,9 +106,13 @@ def check_add_subroute(args, sub_route, instance, customer, instance_list, costs
     depart_due_time = instance['depart_dest']['due_time'] # destination의 due_time까진 도착해야한다
     vehicle_load ,elapsed_time ,arrival_time, last_customer_id = 0,0,0,0
     dist_matrix = instance['distance_matrix']
+
+    if 'fixed' in args.instance_name.lower():
+        new_path = new_path_finder.new_fixed_path_find(args, sub_route + [customer], instance, instance_list, costs)
+    else:
+        new_path = new_path_finder.new_path_find(args, sub_route + [customer], instance, instance_list, costs)
     
-    
-    new_path = new_path_finder.new_path_find(args, sub_route + [customer], instance, instance_list, costs)
+    #new_path = new_path_finder.new_path_find(args, sub_route + [customer], instance, instance_list, costs)
     if new_path : # [path, total_distance, travel_time_costs, operating_costs, total_costs]
         return True 
     else: 
@@ -171,7 +175,7 @@ def ind2route(args, individual, instance, instance_list, costs):
 
         #while args.disabled_customer != []:
         #while len(args.disabled_customer) > len(individual)* 0.1 :
-        while len(route) < 4:
+        while len(route) < 6:
             idx = 0
             sub_route = []
             vehicle_load = 0

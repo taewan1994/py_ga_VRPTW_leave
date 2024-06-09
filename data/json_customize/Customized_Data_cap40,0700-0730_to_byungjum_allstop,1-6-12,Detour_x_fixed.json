@@ -1,0 +1,621 @@
+{
+    "customer_10_11_99999": {
+        "bus_penalty": 9542.72,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_21_99999": {
+        "bus_penalty": 12002.12,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.15,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_22_99999": {
+        "bus_penalty": 12002.12,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.15,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_23_99999": {
+        "bus_penalty": 12002.12,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.15,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_24_99999": {
+        "bus_penalty": 12002.12,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.15,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_25_99999": {
+        "bus_penalty": 12002.12,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.15,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_31_99999": {
+        "bus_penalty": 14461.52,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 30.0,
+        "ready_time": 20.0,
+        "service_time": 0.15,
+        "taxi_penalty": 13239.4
+    },
+    "customer_10_32_99999": {
+        "bus_penalty": 14461.52,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 30.0,
+        "ready_time": 20.0,
+        "service_time": 0.1,
+        "taxi_penalty": 13239.4
+    },
+
+    "customer_1_11_99999": {
+        "bus_penalty": 23351.952,
+        "coordinates": {
+            "x": 1.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 30397.4
+    },
+    "customer_1_12_99999": {
+        "bus_penalty": 23351.952,
+        "coordinates": {
+            "x": 1.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 30397.4
+    },
+    "customer_1_13_99999": {
+        "bus_penalty": 23351.952,
+        "coordinates": {
+            "x": 1.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 30397.4
+    },
+    "customer_1_14_99999": {
+        "bus_penalty": 23351.952,
+        "coordinates": {
+            "x": 1.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 30397.4
+    },
+    "customer_1_15_99999": {
+        "bus_penalty": 23351.952,
+        "coordinates": {
+            "x": 1.0,
+            "y": 1.0
+        },
+        "demand": 1,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 30397.4
+    },
+
+    "customer_6_11_99999": {
+        "bus_penalty": 17698.264,
+        "coordinates": {
+            "x": 1.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20925.4
+    },
+    "customer_6_12_99999": {
+        "bus_penalty": 17698.264,
+        "coordinates": {
+            "x": 1.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20925.4
+    },
+    "customer_6_13_99999": {
+        "bus_penalty": 17698.264,
+        "coordinates": {
+            "x": 1.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20925.4
+    },
+    "customer_6_31_99999": {
+        "bus_penalty": 16058.664,
+        "coordinates": {
+            "x": 1.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 30.0,
+        "ready_time": 20.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20925.4
+    },
+    "customer_7_11_99999": {
+        "bus_penalty": 14660.296,
+        "coordinates": {
+            "x": 1.0,
+            "y": 4.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.15,
+        "taxi_penalty": 24808.4
+    },
+    "customer_7_21_99999": {
+        "bus_penalty": 17119.696,
+        "coordinates": {
+            "x": 1.0,
+            "y": 4.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.1,
+        "taxi_penalty": 24808.4
+    },
+    "customer_8_11_99999": {
+        "bus_penalty": 16804.744,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_12_99999": {
+        "bus_penalty": 16804.744,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_13_99999": {
+        "bus_penalty": 16804.744,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_14_99999": {
+        "bus_penalty": 16804.744,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 10.0,
+        "ready_time": 0.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_21_99999": {
+        "bus_penalty": 19264.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_22_99999": {
+        "bus_penalty": 19264.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_23_99999": {
+        "bus_penalty": 19264.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 6.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_24_99999": {
+        "bus_penalty": 19264.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 6.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_25_99999": {
+        "bus_penalty": 19264.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 6.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 20.0,
+        "ready_time": 10.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_31_99999": {
+        "bus_penalty": 15165.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 2,
+        "destination": 99999,
+        "due_time": 30.0,
+        "ready_time": 20.0,
+        "service_time": 0.1,
+        "taxi_penalty": 20220.4
+    },
+    "customer_8_32_99999": {
+        "bus_penalty": 15165.144,
+        "coordinates": {
+            "x": 1.0,
+            "y": 5.0
+        },
+        "demand": 3,
+        "destination": 99999,
+        "due_time": 30.0,
+        "ready_time": 20.0,
+        "service_time": 0.15,
+        "taxi_penalty": 20220.4
+    },
+
+    "depart_dest": {
+        "bus_penalty": 0.0,
+        "coordinates": {
+            "x": 8.0,
+            "y": 8.0
+        },
+        "demand": 0,
+        "destination": 99999,
+        "due_time": 29.0,
+        "ready_time": 0.0,
+        "service_time": 0.0,
+        "taxi_penalty": 0.0
+    },
+    "depart_origin": {
+        "bus_penalty": 0.0,
+        "coordinates": {
+            "x": 0.0,
+            "y": 0.0
+        },
+        "demand": 0,
+        "destination": 99999,
+        "due_time": 30.0,
+        "ready_time": 0.0,
+        "service_time": 0.0,
+        "taxi_penalty": 0.0
+    },
+    "distance_matrix": [
+        [
+            0,
+            0,
+            0.6,
+            1.2,
+            2.1,
+            3.4,
+            1.1,
+            2.3,
+            3.3,
+            4.3,
+            4.9,
+            5.3,
+            6.2
+        ],
+        [
+            0,
+            0,
+            0.6,
+            1.2,
+            2.1,
+            3.4,
+            1.1,
+            2.3,
+            3.3,
+            4.3,
+            4.9,
+            5.3,
+            6.2
+        ],
+        [
+            0.6,
+            0.6,
+            0,
+            0.6,
+            1.5,
+            2.8,
+            0.8,
+            2,
+            2.7,
+            3.7,
+            4.3,
+            4.7,
+            5.6
+        ],
+        [
+            1.2,
+            1.2,
+            0.6,
+            0,
+            0.9,
+            2.2,
+            1.6,
+            1.7,
+            2.1,
+            3.1,
+            3.7,
+            4.1,
+            5
+        ],
+        [
+            2.1,
+            2.1,
+            1.5,
+            0.9,
+            0,
+            1.3,
+            2.6,
+            3.7,
+            3.3,
+            2.3,
+            3.4,
+            3.3,
+            4.7
+        ],
+        [
+            3.4,
+            3.4,
+            2.8,
+            2.2,
+            1.3,
+            0,
+            3.4,
+            2.4,
+            2,
+            1,
+            2.1,
+            2,
+            3.4
+        ],
+        [
+            1.1,
+            1.1,
+            0.8,
+            1.6,
+            2.6,
+            3.4,
+            0,
+            1.2,
+            2.2,
+            3.2,
+            3.8,
+            4.2,
+            5.1
+        ],
+        [
+            2.3,
+            2.3,
+            2,
+            1.7,
+            3.7,
+            2.4,
+            1.2,
+            0,
+            1,
+            2,
+            2.6,
+            3,
+            3.9
+        ],
+        [
+            3.3,
+            3.3,
+            2.7,
+            2.1,
+            3.3,
+            2,
+            2.2,
+            1,
+            0,
+            1,
+            1.6,
+            2,
+            2.9
+        ],
+        [
+            4.3,
+            4.3,
+            3.7,
+            3.1,
+            2.3,
+            1,
+            3.2,
+            2,
+            1,
+            0,
+            1.1,
+            1,
+            2
+        ],
+        [
+            4.9,
+            4.9,
+            4.3,
+            3.7,
+            3.4,
+            2.1,
+            3.8,
+            2.6,
+            1.6,
+            1.1,
+            0,
+            0.6,
+            1.3
+        ],
+        [
+            6.1,
+            6.1,
+            4.7,
+            4.1,
+            3.3,
+            2,
+            4.2,
+            3,
+            2,
+            1,
+            0.6,
+            0,
+            1.4
+        ],
+        [
+            6.2,
+            6.2,
+            5.6,
+            5,
+            4.7,
+            3.4,
+            5.1,
+            3.9,
+            2.9,
+            2,
+            1.3,
+            1.4,
+            0
+        ]
+    ],
+    "instance_name": "Customized_Data_cap40,0700-0730_to_byungjum_allstop,Detour_x",
+    "max_vehicle_number": 10,
+    "vehicle_capacity": 40.0
+}

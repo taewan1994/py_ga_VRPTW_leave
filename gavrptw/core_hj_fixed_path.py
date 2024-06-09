@@ -11,9 +11,16 @@ from .ind2route_code import ind2route, get_fixed_route_result
 from .sub_route_minimum_cost import sub_route_to_minimum_cost_path
 from collections import defaultdict
 from .new_path_finder import fixed_path_traveler
+import time
+from tqdm import tqdm
+import multiprocessing
+from itertools import chain
 from loguru import logger
+import gc
+import warnings
 
-def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
+
+def run_vrptw_fixed(args, instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False):
     '''gavrptw.core.run_gavrptw(instance_name, unit_cost, init_cost, wait_cost, delay_cost, ind_size, pop_size, cx_pb, mut_pb, n_gen, export_csv=False, customize_data=False)'''
     if customize_data: json_data_dir = os.path.join(BASE_DIR, 'data', 'json_customize')
     else: json_data_dir = os.path.join(BASE_DIR, 'data', 'json')
@@ -23,19 +30,35 @@ def run_vrptw_fixed(instance_name, unit_cost, init_cost, wait_cost, delay_cost, 
     if instance is None: return
     dist_matrix = instance['distance_matrix']
     costs = [unit_cost, init_cost, wait_cost, delay_cost]
+
+    try:
+        del creator.Individuals
+        del creator.FitnessMax
+    except Exception as e:
+        pass
+
+    creator.create('FitnessMax', base.Fitness, weights=(1.0,))
+    creator.create('Individual', list, fitness=creator.Fitnessmax)
+    toolbox = base.Toolbox()
+
+
     instance_list = list(filter(lambda x: 'customer' in x, [k for k in instance]))
     for key in instance_list:
-        instance[key]['origin'] = int(key.split('_')[1].split('000')[0])
+        instance[key]['origin'] = int(key.split('_')[1])
+        instance[key]['cluster'] = int(key.split('_')[2])
+
+
     logger.info("Instance 처리완료")
     node_origins, node_destinations = set(), set()
     node_origin_dict = defaultdict(list)
     node_origins.add(0)  # 0번에서 출발하는 코스 default 추가
     # node_destinations.add(-1) # 무조건 마지막 종착지는 -1이어야하므로
+
     node_distances = defaultdict(dict)
     node_off_dic = defaultdict(int) # 각 node별 하차할 인원이 기록된 dict
     for idx, instance_idx in enumerate(instance_list):  # 먼저 sub_route 에 존재하는 customer에 대한 origin, destination 처리
         inst = instance[instance_idx]  # "customer_10003={,,,}", "customer_20004" ,,, 들이 나올예정
-        ori, dest = list(map(int, instance_idx.split('_')[-1].split('000')))
+        #ori, dest = list(map(int, instance_idx.split('_')[-1].split('000')))
         node_origins.add(ori)
         node_destinations.add(dest if dest != 99999 else -1)
         node_origin_dict[ori].append(inst)
